@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Twig\Runtime;
+
+use Twig\Extension\RuntimeExtensionInterface;
+use Twig\Environment as TwigE;
+use Symfony\Component\Form\FormView;
+
+class AppExtensionRuntime implements RuntimeExtensionInterface
+{
+    
+    public function __construct(
+        private TwigE $twig,
+    )
+    {
+        // Inject dependencies if needed
+    }
+
+  public function app_modal_btn(FormView $form, string $titre, string $nomFormulaire = "form", string $nomModal = 'ajouter'): string
+  {
+    $nomBTN = ucfirst(string: $nomModal);
+    return <<<HTML
+    <!-- Modal -->
+    <div class="modal fade" id="{$nomModal}Backdrop" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="{$nomModal}BackdropLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="{$nomModal}BackdropLabel">$titre</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="close-form">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+
+            {$this->getForm(form: $form, nomFormulaire: $nomFormulaire)}
+
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button type="button" class="btn btn-secondary btn-sm" id="{$nomModal}" name="{$nomModal}">              
+              <i class="typcn typcn-plus"></i>
+              {$nomBTN}
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="annuler{$nomModal}" data-dismiss="modal">
+              <i class="typcn typcn-delete"></i> 
+              Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Fin Modal -->
+
+HTML;
+  }
+
+  private function getForm(FormView $form, string $nomFormulaire): string
+  {
+    return $this->twig->render(name: "_includes/". $nomFormulaire .".html.twig", context: ["form" => $form]);
+  }
+}

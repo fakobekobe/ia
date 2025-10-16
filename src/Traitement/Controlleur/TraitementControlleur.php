@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Traitement\Controlleur;
+
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Traitement\Utilitaire\Utilitaire;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+class TraitementControlleur
+{
+    public function __construct(private ?FormFactoryInterface $formFactory = null)
+    {
+
+    }
+
+    public function ajouter(
+        Request $request, 
+        ServiceEntityRepository $repository, 
+        EntityManagerInterface $em,
+        string $typeForm,
+        string $idForm = 'form_type',
+        ) : array
+    {
+        $objet = $repository->new();
+        $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
+            'attr' => ['id' => $idForm],
+        ]);
+
+        $form->handleRequest(request: $request);
+        $retour['form'] = $form;
+
+        if($form->isSubmitted())
+        {
+            $estValide = $form->isValid();
+            // Initialisation du traitement
+            $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
+
+            // Appel et récupération des données de la méthode du traitement
+            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide);
+        }else{
+            $retour['reponse'] = null;            
+        }
+
+        return $retour;
+    }
+
+    /**
+     * liste est une méthode qui permet la gestion de l'affichage de la liste des objets
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @return \Symfony\Component\HttpFoundation\Response une liste d'objet ou une liste vide
+     */
+    public function liste(mixed ...$donnees): Response //ServiceEntityRepository $objetRepo, ?array $critaire = null, string $propriete
+    {
+        $critaire = $donnees[1] ?: [];
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
+        
+        // On récupère la liste des objets
+        $liste = ($donnees[0])->findBy(criteria: $critaire, orderBy: ['id' => "DESC"]);
+        
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        $propriete = $donnees[2] ?: null; // $donnees[2] est la propriété de l'objet
+        
+        return (($donnees[0])->getTraitement())->actionLister($liste, $propriete);
+    }
+
+        /**
+     * check est une méthode qui permet la gestion du chargement des données pour la modification du formulaire
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param mixed $id
+     * @return \Symfony\Component\HttpFoundation\Response Un objet contenu les champs du formulaire
+     */
+    public function check(ServiceEntityRepository $objetRepo, mixed $id, ?string $propriete = null): Response
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(repository: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->actionCheck($id, $propriete);
+    }
+
+        /**
+     * modifier est une méthode qui permet la modification du formulaire
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param int $id
+     * @param string $formType
+     * @param string $nomFormulaire
+     * @return \Symfony\Component\HttpFoundation\Response Le code SUCCES ou ECHEC
+     */
+    public function modifier(
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        Request $request,
+        int $id,
+        string $formType,
+        string $nomFormulaire = "form_type",
+        mixed $mixe = null,
+        ?UserPasswordHasherInterface $userPasswordHasher = null
+    ): Response {
+        $objet = $objetRepo->findOneBy(criteria: ['id' => $id]);
+        $form = $this->formFactory->create(type: $formType, data: $objet, options: [
+            'attr' => ['id' => $nomFormulaire]
+        ]);
+
+        $form->handleRequest(request: $request);
+        $is_select = false;
+        //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
+        if ($mixe) {
+            $erreur = Utilitaire::getErreur(form: $form);
+            if (count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet']) {
+                $objet->setType(type: $mixe['objet']);
+                $is_select = true;
+            }
+        }
+        //--------------------------------------------------------------------------------
+
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        if ($userPasswordHasher) {
+            $objetRepo->initialiserTraitement(form: $form, em: $em, userPasswordHasher: $userPasswordHasher);
+
+        } else {
+            $objetRepo->initialiserTraitement(form: $form, em: $em);
+        }
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->actionModifier($objet, $is_select);
+    }
+
+        /**
+     * supprimer est une méthode qui permet la suppression d'un objet
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @param \Doctrine\ORM\EntityManagerInterface $em
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    public function supprimer(ServiceEntityRepository $objetRepo, EntityManagerInterface $em, int $id): Response
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(em: $em, repository: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->actionSupprimer($id);
+    }
+}

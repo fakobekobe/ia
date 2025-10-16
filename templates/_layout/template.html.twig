@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <!-- Entête de page  -->
+  {% include '_partials/_head.html.twig' with {'titre' : block ('title')} %}
+  <!-- Fin Entête de page  -->
+  <body>
+  
+    <!-- Page principale -->
+    <div class="container-scroller">
+
+      <!-- Loader -->
+      {% include '_includes/_include.html.twig' %}
+      <!-- Fin de Loader -->
+
+      <!-- Barre de navigation -->
+      {% include '_partials/_navbar.html.twig' %}
+      <!-- Fin de la barre de navigation -->
+ 
+      <!-- Début de la page centrale -->
+      <div class="container-fluid page-body-wrapper">
+
+        <!-- Début de la section de paramètre des couleur du thème -->
+        <div class="theme-setting-wrapper">
+          <div id="settings-trigger"><i class="typcn typcn-cog-outline"></i></div>
+          <div id="theme-settings" class="settings-panel">
+            <i class="settings-close typcn typcn-delete-outline"></i>
+            <p class="settings-heading">SIDEBAR SKINS</p>
+            <div class="sidebar-bg-options" id="sidebar-light-theme">
+              <div class="img-ss rounded-circle bg-light border mr-3"></div>
+              Light
+            </div>
+            <div class="sidebar-bg-options selected" id="sidebar-dark-theme">
+              <div class="img-ss rounded-circle bg-dark border mr-3"></div>
+              Dark
+            </div>
+            <p class="settings-heading mt-2">HEADER SKINS</p>
+            <div class="color-tiles mx-0 px-4">
+              <div class="tiles success"></div>
+              <div class="tiles warning"></div>
+              <div class="tiles danger"></div>
+              <div class="tiles primary"></div>
+              <div class="tiles info"></div>
+              <div class="tiles dark"></div>
+              <div class="tiles default border"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Fin de la section de paramètre des couleur du thème -->
+
+        <!-- Début du menu latéral -->
+        <nav class="sidebar sidebar-offcanvas" id="sidebar">
+            <ul class="nav">
+                <li class="nav-item">               
+                    <p class="sidebar-menu-title">Menu</p>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ path('app_tableaudebord') }}">
+                    <i class="typcn typcn-device-desktop menu-icon"></i>
+                    <span class="menu-title">Tableau de bord</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+                    <i class="typcn typcn-briefcase menu-icon"></i>
+                    <span class="menu-title">Gestion</span>
+                    <i class="typcn typcn-chevron-right menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="ui-basic">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_inscrire') #}">Admin</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_inscrire') #}">Inscription</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_operation') #}">Questionnaire</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Proposition</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Correction</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Question d'une évaluation</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">--Elève--</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Evaluation</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">--Prof--</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours par classe</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#form-elements" aria-expanded="false" aria-controls="form-elements">
+                    <i class="typcn typcn-film menu-icon"></i>
+                    <span class="menu-title">Mon école</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="form-elements">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"><a class="nav-link" href="{{ path('app_cycle') }}">Cycle</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{# path('app_montant_reduction')#}">Niveau</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{# path('app_montant_reduction')#}">Option</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{# path('app_montant_reduction')#}">Filière</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{# path('app_montant_reduction')#}">Période</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{# path('app_montant_reduction')#}">Période académique</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{# path('app_montant_reduction')#}">Année académique</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#tables" aria-expanded="false" aria-controls="tables">
+                    <i class="typcn typcn-cog menu-icon"></i>
+                    <span class="menu-title">Identification</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="tables">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="{#path('app_anneescolaire')#}">Civilité</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{#path('app_classe')#}">Genre</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_categorie_operation')#}">Ordre</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#charts" aria-expanded="false" aria-controls="charts">
+                    <i class="typcn typcn-chart-pie-outline menu-icon"></i>
+                    <span class="menu-title">Mes classes</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="charts">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_type_sms') #}">Discipline</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_statut_sms') #}">Discipline par filière</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_statut_sms') #}">Discipline par filière pa prof</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_statut_sms') #}">Classe</a></li>
+                    </ul>
+                    </div>
+                </li>                
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#eval" aria-expanded="false" aria-controls="eval">
+                    <i class="typcn typcn-compass menu-icon"></i>
+                    <span class="menu-title">Mes évaluations</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="eval">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_utilisateur') #}">Type d'évaluation</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_groupe') #}">Evaluation</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_page') #}">Type de questionnaire</a></li>
+                    </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="collapse" href="#icons" aria-expanded="false" aria-controls="icons">
+                    <i class="typcn typcn-compass menu-icon"></i>
+                    <span class="menu-title">Admin</span>
+                    <i class="menu-arrow"></i>
+                    </a>
+                    <div class="collapse" id="icons">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_utilisateur') #}">Utilisateur</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_groupe') #}">Groupe</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_page') #}">Page</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_droit') #}">Droit</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_groupeutilisateur') #}">Groupe par utilisateur</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_droitgroupepage') #}">Droit des groupes par page</a></li>
+                        <li class="nav-item"> <a class="nav-link" href="{# path('app_configuration') #}">Configuration</a></li>
+                    </ul>
+                    </div>
+                </li>             
+            </ul>
+        </nav>
+        <!-- Fin du menu latéral -->
+
+        <!-- Début du body -->
+        <div class="main-panel">
+
+          <!-- Message flash -->
+          {% for flash in app.flashes('success') %}
+            <div class="alert alert-success text-center" role="alert" class="">{{ flash }}</div>
+          {% endfor %}
+          <!-- Fin Message flash -->
+
+          <!-- Début du contenu -->
+          {% block body %}         
+          {% endblock %}
+          <!-- Fin du contenu -->
+
+          <!-- Début Pied de page -->
+          {% include '_partials/_piedpage.html.twig' %}
+          <!-- Fin du pied de page -->
+
+        </div>
+        <!-- Fin du body -->
+
+      </div>
+      <!-- Fin de la page centrale -->
+
+    </div>
+    <!-- Fin Page principale -->
+
+
+    <!-- Javascript principale de toutes les pages -->
+    {% include '_partials/_js.html.twig' %}
+    <!-- Fin du Javascript principale de toutes les pages -->
+    
+    {% block scripts %}
+    {% endblock %}
+
+  </body>
+</html>
