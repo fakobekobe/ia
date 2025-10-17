@@ -17,6 +17,7 @@ class Niveau
     private ?int $id = null;
 
     #[ORM\Column(length: 255, unique: true)]
+    #[Assert\NotBlank]
     private ?string $libelle = null;
 
     public function getId(): ?int
