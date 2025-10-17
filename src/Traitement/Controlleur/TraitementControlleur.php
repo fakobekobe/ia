@@ -55,7 +55,7 @@ class TraitementControlleur
      * @return \Symfony\Component\HttpFoundation\Response une liste d'objet ou une liste vide
      */
     public function liste(mixed ...$donnees): Response //ServiceEntityRepository $objetRepo, ?array $critaire = null, string $propriete
-    {
+    {        
         $critaire = $donnees[1] ?: [];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
@@ -66,7 +66,7 @@ class TraitementControlleur
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         $propriete = $donnees[2] ?: null; // $donnees[2] est la propriété de l'objet
-        
+
         return (($donnees[0])->getTraitement())->actionLister($liste, $propriete);
     }
 
