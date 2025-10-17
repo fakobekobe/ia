@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,6 +17,8 @@ use App\Form\CycleType;
 final class CycleController extends AbstractController
 {
     private const PREFIX_NAME = 'app_cycle';
+    private const TYPEFORM = CycleType::class;
+    private const PROPRIETE = 'libelle';
     private TraitementControlleur $controlleur;
     private CycleRepository $repository;
 
@@ -38,7 +39,7 @@ final class CycleController extends AbstractController
             request: $request, 
             repository: $this->repository, 
             em: $this->em, 
-            typeForm: CycleType::class
+            typeForm: self::TYPEFORM
         );
 
         if($contenu['reponse'] instanceof Response)
@@ -58,7 +59,7 @@ final class CycleController extends AbstractController
         /**
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
-        return $this->controlleur->liste($this->repository, null, 'libelle');
+        return $this->controlleur->liste($this->repository, null, self::PROPRIETE);
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] , requirements: ['id' => '[0-9]+'])]
@@ -67,7 +68,7 @@ final class CycleController extends AbstractController
         /**
          * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
          */
-        return $this->controlleur->check(objetRepo: $this->repository, id: $id, propriete: 'libelle');
+        return $this->controlleur->check(objetRepo: $this->repository, id: $id, propriete: self::PROPRIETE);
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
@@ -81,7 +82,7 @@ final class CycleController extends AbstractController
             em: $this->em,  
             request: $request, 
             id: $id,
-            formType: CycleType::class
+            formType: self::TYPEFORM
         );       
     }
 
