@@ -28,9 +28,7 @@ class TraitementDiscipline extends TraitementAbstrait
     }
 
     protected function chaine_data(mixed ...$donnees): string
-    {
-        $propriete = "get" . ucfirst(string: $donnees[1]); // $donnees[1] contient le nom de la propriété
-        
+    {        
         $tab = "";
         $i = 0;
         $separateur = ';x;';
