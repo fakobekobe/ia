@@ -124,7 +124,7 @@ abstract class TraitementAbstrait implements TraitementInterface
     public function actionCheck(mixed ...$donnees) : JsonResponse
     {
         $entity = $this->repository->findOneBy(criteria: ['id' => $donnees[0]]);
-        $propriete = $donnees[1] ?: null;
+        $propriete = $donnees[1] ?? null;
 
         if($entity !== null)
         {
