@@ -36,6 +36,20 @@ class NiveauRepository extends ServiceEntityRepository
         $this->setTraitement(traitement: $objet);
     }
 
+    public function findByIdCycleNiveaux(int $id_cycle) : array
+    {
+        return $this->createQueryBuilder(alias: 'n')
+            ->select(['n.id', 'n.libelle'])
+            ->leftJoin('n.cycle', 'c')
+            ->andWhere('c.id = :id_cycle')
+            ->setParameter( 'id_cycle',  $id_cycle)
+            ->orderBy(sort: 'n.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+    }
+
     //    /**
     //     * @return Niveau[] Returns an array of Niveau objects
     //     */

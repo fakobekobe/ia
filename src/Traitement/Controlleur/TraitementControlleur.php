@@ -39,7 +39,6 @@ class TraitementControlleur
             $estValide = $form->isValid();
             // Initialisation du traitement
             $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
-
             // Appel et récupération des données de la méthode du traitement
             $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide);
         }else{
@@ -59,7 +58,7 @@ class TraitementControlleur
         $critaire = $donnees[1] ?? [];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
-        
+
         // On récupère la liste des objets
         $liste = ($donnees[0])->findBy(criteria: $critaire, orderBy: ['id' => "DESC"]);
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
