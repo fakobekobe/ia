@@ -42,12 +42,14 @@ class TraitementFiliereAnneeCourante extends TraitementAbstrait
             $filiere = $cycle . ' en ' . $niveau . ' option ' . $option;
             $anneecourante = ucfirst(string: htmlspecialchars(string: $data->getAnneeCourante()->getLibelle()));
             
+            $nom = $filiere . ' ' . $anneecourante;
+
             $i++;
             $v = ($i != $nb) ? '!x!':'';
             $tab .=  $i . $separateur . 
             $filiere . $separateur . 
             $anneecourante . $separateur . 
-            $this->lien_a(id: $data->getId(), nom: $filiere) . $v;
+            $this->lien_a(id: $data->getId(), nom: $nom) . $v;
         }
 
         return $tab;
