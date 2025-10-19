@@ -8,19 +8,19 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Traitement\Controlleur\TraitementControlleur;
 use Symfony\Component\Form\FormFactoryInterface;
-use App\Repository\OptionRepository;
+use App\Repository\FiliereRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
-use App\Form\OptionType;
+use App\Form\FiliereType;
 
-#[Route(path:'/option')]
-final class OptionController extends AbstractController
+#[Route(path:'/filiere')]
+
+final class FiliereController extends AbstractController
 {
-    private const PREFIX_NAME = 'app_option';
-    private const TYPEFORM = OptionType::class;
-    private const PROPRIETE = 'libelle';
+    private const PREFIX_NAME = 'app_filiere';
+    private const TYPEFORM = FiliereType::class;
     private TraitementControlleur $controlleur;
-    private OptionRepository $repository;
+    private FiliereRepository $repository;
 
     public function __construct(
         private FormFactoryInterface $form, 
@@ -29,7 +29,7 @@ final class OptionController extends AbstractController
         )
     {
         $this->controlleur = new TraitementControlleur(formFactory: $this->form);
-        $this->repository = new OptionRepository(registry: $this->registry);
+        $this->repository = new FiliereRepository(registry: $this->registry);
     }
 
     #[Route(path: '', name: self::PREFIX_NAME, methods: ['GET', 'POST'])]
@@ -46,7 +46,7 @@ final class OptionController extends AbstractController
         {
             return $contenu['reponse'];
         }else{
-            return $this->render(view: 'option/index.html.twig', parameters: [
+            return $this->render(view: 'filiere/index.html.twig', parameters: [
             'form' => $contenu['form']->createView(),
         ]);
         }
@@ -59,7 +59,7 @@ final class OptionController extends AbstractController
         /**
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
-        return $this->controlleur->liste($this->repository, null, self::PROPRIETE);
+        return $this->controlleur->liste($this->repository, null);
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] , requirements: ['id' => '[0-9]+'])]
@@ -68,7 +68,7 @@ final class OptionController extends AbstractController
         /**
          * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
          */
-        return $this->controlleur->check(objetRepo: $this->repository, id: $id, propriete: self::PROPRIETE);
+        return $this->controlleur->check(objetRepo: $this->repository, id: $id);
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]

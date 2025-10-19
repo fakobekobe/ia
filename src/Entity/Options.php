@@ -2,15 +2,15 @@
 
 namespace App\Entity;
 
-use App\Repository\OptionRepository;
+use App\Repository\OptionsRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity(repositoryClass: OptionRepository::class)]
-#[ORM\Table(name: '`option`')]
+#[ORM\Entity(repositoryClass: OptionsRepository::class)]
+#[ORM\Table(name: '`options`')]
 #[UniqueEntity(fields: 'libelle')]
-class Option
+class Options
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

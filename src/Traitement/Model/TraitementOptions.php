@@ -7,7 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 
-class TraitementOption extends TraitementAbstrait
+class TraitementOptions extends TraitementAbstrait
 {
     public function __construct(
         protected ?EntityManagerInterface $em = null,

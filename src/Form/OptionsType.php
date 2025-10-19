@@ -2,13 +2,13 @@
 
 namespace App\Form;
 
-use App\Entity\Option;
+use App\Entity\Options;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class OptionType extends AbstractType
+class OptionsType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -27,7 +27,7 @@ class OptionType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(defaults: [
-            'data_class' => Option::class,
+            'data_class' => Options::class,
         ]);
     }
 }

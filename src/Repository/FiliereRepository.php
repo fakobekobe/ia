@@ -2,28 +2,28 @@
 
 namespace App\Repository;
 
-use App\Entity\Option;
+use App\Entity\Filiere;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use App\Traitement\Model\TraitementOption;
+use App\Traitement\Model\TraitementFiliere;
 use App\Trait\TraitementTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 
 /**
- * @extends ServiceEntityRepository<Option>
+ * @extends ServiceEntityRepository<Filiere>
  */
-class OptionRepository extends ServiceEntityRepository
+class FiliereRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Option::class);
+        parent::__construct($registry, Filiere::class);
     }
 
-    public function new() : Option
+    public function new() : Filiere
     {
-        return new Option;
+        return new Filiere;
     }
 
     public function initialiserTraitement(
@@ -31,29 +31,29 @@ class OptionRepository extends ServiceEntityRepository
         ?FormInterface $form = null, 
         ?ServiceEntityRepository $repository = null): void
     {
-        $objet = new TraitementOption(em: $em, form: $form, repository: $repository); 
+        $objet = new TraitementFiliere(em: $em, form: $form, repository: $repository); 
         $this->setTraitement(traitement: $objet);
     }
 
     //    /**
-    //     * @return Option[] Returns an array of Option objects
+    //     * @return Filiere[] Returns an array of Filiere objects
     //     */
     //    public function findByExampleField($value): array
     //    {
-    //        return $this->createQueryBuilder('o')
-    //            ->andWhere('o.exampleField = :val')
+    //        return $this->createQueryBuilder('f')
+    //            ->andWhere('f.exampleField = :val')
     //            ->setParameter('val', $value)
-    //            ->orderBy('o.id', 'ASC')
+    //            ->orderBy('f.id', 'ASC')
     //            ->setMaxResults(10)
     //            ->getQuery()
     //            ->getResult()
     //        ;
     //    }
 
-    //    public function findOneBySomeField($value): ?Option
+    //    public function findOneBySomeField($value): ?Filiere
     //    {
-    //        return $this->createQueryBuilder('o')
-    //            ->andWhere('o.exampleField = :val')
+    //        return $this->createQueryBuilder('f')
+    //            ->andWhere('f.exampleField = :val')
     //            ->setParameter('val', $value)
     //            ->getQuery()
     //            ->getOneOrNullResult()
