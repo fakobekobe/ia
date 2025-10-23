@@ -6,6 +6,7 @@ use App\Traitement\Abstrait\TraitementAbstrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 class TraitementEleve extends TraitementAbstrait
@@ -76,11 +77,19 @@ class TraitementEleve extends TraitementAbstrait
         $user->setPassword(password: $donnees['donnees'][1]->hashPassword(user: $user, plainPassword: $plainPassword));
 
         $this->em->persist(object: $user);
-        $this->em->flush();
-
-        return new JsonResponse(data: [
-            'code' => self::SUCCES,
-        ]);
+        
+        try
+        {
+            $this->em->flush();
+            return new JsonResponse(data: [
+                'code' => self::SUCCES,
+            ]);
+        }catch(UniqueConstraintViolationException $e){
+            return new JsonResponse(data: [
+                'code' => self::EXCEPTION,
+                'exception' => 'Ce Matricule ou cet Email existe déjà.',
+            ]);
+        }
     }
 
     public function traitementModifierSucces(mixed $objet = null): JsonResponse
@@ -95,10 +104,17 @@ class TraitementEleve extends TraitementAbstrait
             $user->setPassword(password: $objet->hashPassword(user: $user, plainPassword: $plainPassword));
         }
 
-        $this->em->flush();
-
-        return new JsonResponse(data: [
-            'code' => self::SUCCES,
-        ]);
+        try
+        {
+            $this->em->flush();
+            return new JsonResponse(data: [
+                'code' => self::SUCCES,
+            ]);
+        }catch(UniqueConstraintViolationException $e){
+            return new JsonResponse(data: [
+                'code' => self::EXCEPTION,
+                'exception' => 'Ce Matricule ou cet Email existe déjà.',
+            ]);
+        }
     }
 }

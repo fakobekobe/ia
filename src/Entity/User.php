@@ -14,6 +14,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\DiscriminatorColumn(name:'discr', type: 'string')]
 #[ORM\DiscriminatorMap(value: ['user' => User::class, 'eleve' => Eleve::class, 'professeur' => Professeur::class, 'superviseur' => Superviseur::class])]
 #[UniqueEntity(fields: 'email')]
+#[UniqueEntity(fields: 'matricule')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -36,7 +37,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, unique: true)]
     private ?string $matricule = null;
 
     #[ORM\Column(length: 255)]
@@ -221,5 +222,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->actif = $actif;
 
         return $this;
+    }
+
+    public function getNomComplet() : string
+    {
+        return $this->getNom() . ' ' . $this->getPrenoms();
     }
 }

@@ -417,6 +417,10 @@ function action_ajouter(
             case 'ECHEC':
                 APPEL_FONCTION_ECHEC(data.erreurs);
                 break;
+
+            case 'EXCEPTION':
+                traitement_exception(data.exception);
+                break;
         }
     };
 
@@ -484,6 +488,15 @@ function action_ajouter(
             });
         });
     };
+
+    const traitement_exception = function (exception) {
+        Swal.fire({
+                title: "Erreur",
+                text: exception,
+                icon: "error",
+                timer: 5000
+            });
+    }
 
     let APPEL_FONCTION_ECHEC = FONCTION_ECHEC ? FONCTION_ECHEC[0] : traitement_echec;
 

@@ -9,6 +9,7 @@ interface TraitementInterface
     // Les constantes
     public const SUCCES = "SUCCES";
     public const ECHEC = "ECHEC";
+    public const EXCEPTION = "EXCEPTION";
 
     // Les méthodes
     public function actionAjouter(mixed ...$donnees) : JsonResponse;
