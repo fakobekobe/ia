@@ -15,7 +15,6 @@ class TraitementControlleur
 {
     public function __construct(private ?FormFactoryInterface $formFactory = null)
     {
-
     }
 
     public function ajouter(
@@ -23,12 +22,12 @@ class TraitementControlleur
         ServiceEntityRepository $repository, 
         EntityManagerInterface $em,
         string $typeForm,
-        string $idForm = 'form_type',
+        mixed ...$donnees,
         ) : array
     {
         $objet = $repository->new();
         $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
-            'attr' => ['id' => $idForm],
+            'attr' => ['id' => $donnees['donnees'][0]],//$donnees['donnees'][0] = idForm = form_type
         ]);
 
         $form->handleRequest(request: $request);
@@ -39,8 +38,16 @@ class TraitementControlleur
             $estValide = $form->isValid();
             // Initialisation du traitement
             $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
+            
+            /**  
+            * On initialise la variable pour le hashage du mot de passe de l'utilisateur. 
+            * Cas des entités ELeve, Professeur et Superviseur
+            * $donnees['donnees'][0] = $userPasswordHasher ou null
+            */
+            $userPasswordHasher = $donnees['donnees'][1] ?? null;
+
             // Appel et récupération des données de la méthode du traitement
-            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide);
+            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $userPasswordHasher);
         }else{
             $retour['reponse'] = null;            
         }
@@ -54,7 +61,7 @@ class TraitementControlleur
      * @return \Symfony\Component\HttpFoundation\Response une liste d'objet ou une liste vide
      */
     public function liste(mixed ...$donnees): Response //ServiceEntityRepository $objetRepo, ?array $critaire = null, string $propriete
-    {        
+    {                
         $critaire = $donnees[1] ?? [];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
@@ -64,7 +71,7 @@ class TraitementControlleur
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         $propriete = $donnees[2] ?? null; // $donnees[2] est la propriété de l'objet
-
+        //return new JsonResponse(data: ['code' => 'SUCCES', 'data' => 'ok']);
         return (($donnees[0])->getTraitement())->actionLister($liste, $propriete);
     }
 

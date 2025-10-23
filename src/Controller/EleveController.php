@@ -11,40 +11,92 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\EleveRepository;
+use App\Traitement\Controlleur\TraitementControlleur;
+use Symfony\Component\Form\FormFactoryInterface;
+use Doctrine\Persistence\ManagerRegistry;
 
 #[Route(path: '/admin/eleve')]
 class EleveController extends AbstractController
 {
     private const PREFIX_NAME = 'app_eleve';
-    private const TYPEFORM = EleveType::class;
-    //private TraitementControlleur $controlleur;
+    private const TYPEFORM = EleveType::class;    
+    private TraitementControlleur $controlleur;
     private EleveRepository $repository;
 
-    #[Route(path: '', name: self::PREFIX_NAME, methods: ['GET', 'POST'])]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
+    public function __construct(
+        private FormFactoryInterface $form, 
+        private EntityManagerInterface $em,
+        private ManagerRegistry $registry,
+        )
     {
-        $user = new Eleve();
-        $form = $this->createForm(type: self::TYPEFORM, data: $user);
-        $form->handleRequest(request: $request);
+        $this->controlleur = new TraitementControlleur(formFactory: $this->form);
+        $this->repository = new EleveRepository(registry: $this->registry);
+    }
 
-        if ($form->isSubmitted() && $form->isValid()) {
+    #[Route(path: '', name: self::PREFIX_NAME, methods: ['GET', 'POST'])]
+    public function index(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
+    {
+        $contenu = $this->controlleur->ajouter(
+            request: $request, 
+            repository: $this->repository, 
+            em: $this->em, 
+            typeForm: self::TYPEFORM,
+            donnees: ['form_type', $userPasswordHasher],
+        );
 
-            /** @var string $plainPassword */
-            $plainPassword = $form->get(name: 'plainPassword')->getData();
+        if($contenu['reponse'] instanceof Response)
+        {
+            return $contenu['reponse'];
+        }else{
+            return $this->render(view: 'admin/eleve/index.html.twig', parameters: [
+                'form' => $contenu['form']->createView(),
+            ]);
+        }        
+    }
 
-            // encode the plain password
-            $user->setPassword(password: $userPasswordHasher->hashPassword(user: $user, plainPassword: $plainPassword));
+    #[Route(path:'/liste', name: self::PREFIX_NAME . "_liste", methods:["GET"])]
+    public function liste(): Response
+    {        
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        return $this->controlleur->liste($this->repository, null);
+    }
 
-            $entityManager->persist(object: $user);
-            $entityManager->flush();
+    #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] , requirements: ['id' => '[0-9]+'])]
+    public function check(int $id) : Response
+    {
+        /**
+         * Cette méthode liste du controller permet la gestion du chargement des données de la modification du formulaire
+         */
+        return $this->controlleur->check(objetRepo: $this->repository, id: $id);
+    }
 
-            // do anything else you need here, like send an email
+    #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function modifier(Request $request, int $id) : Response
+    {
+        /**
+         * Cette méthode modifier du controller permet la modification du formulaire
+         */
+        return $this->controlleur->modifier(
+            objetRepo: $this->repository, 
+            em: $this->em,  
+            request: $request, 
+            id: $id,
+            formType: self::TYPEFORM
+        );       
+    }
 
-            return $this->redirectToRoute(route: 'app_tableaudebord');
-        }
-
-        return $this->render(view: 'admin/eleve/index.html.twig', parameters: [
-            'form' => $form->createView(),
-        ]);
+    #[Route(path:'/supprimer/{id}', name: self::PREFIX_NAME . "_supprimer", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function supprimer(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet la suppression d'un objet
+         */
+        return $this->controlleur->supprimer(
+            objetRepo: $this->repository, 
+            em: $this->em,  
+            id: $id,
+        );
     }
 }

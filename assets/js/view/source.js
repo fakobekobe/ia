@@ -73,7 +73,7 @@ function initialiser() {
                     element.removeAttribute('checked');
                 } else {
                     element.value = '';
-                }                
+                }
             }
         } else if (element.nodeName.toLowerCase() == 'select') {
             let options = Array.from(element.options);
@@ -285,38 +285,37 @@ function imprime_zone(titre, contenu, largeur = '0', hauteur = '0') {
     f.document.body.innerHTML += " " + contenu + " ";
     // Imprime et ferme la fenetre
     // J'ai englobé les trois lignes dans la fonction pour permettre au logo de charger durant la 1 seconde
-    setTimeout(function(){
+    setTimeout(function () {
         f.window.print();
         f.window.close();
         return true;
-    },1000);
-    
+    }, 1000);
+
 }
 
 /**
  * check_box Permet de cocher et de décocher une liste de case à cocher
  * @param {*} check_groupe Id de la case à cocher source
  */
-function check_box(check_groupe){
-    $('#' + check_groupe).on('change', function(e){
+function check_box(check_groupe) {
+    $('#' + check_groupe).on('change', function (e) {
         let groupes = $('.' + check_groupe);
-        if($(this).is(':checked'))
-        {
-            groupes.each(function(e){
+        if ($(this).is(':checked')) {
+            groupes.each(function (e) {
                 $(this).prop('checked', true);
             });
-        }else{
-            groupes.each(function(e){
+        } else {
+            groupes.each(function (e) {
                 $(this).prop('checked', false);
             });
         }
     });
 }
 
-function decocher_checkbox(check_groupe){
+function decocher_checkbox(check_groupe) {
     $('#' + check_groupe).prop('checked', false);
     let groupes = $('.' + check_groupe);
-    groupes.each(function(e){
+    groupes.each(function (e) {
         $(this).prop('checked', false);
     });
 }
@@ -324,6 +323,39 @@ function decocher_checkbox(check_groupe){
 function strUcFirst(a) {
     return (a + '').charAt(0).toUpperCase() + (a + '').substr(1);
 }
+
+const traitement_succes_check = function (objet, id_nom_champ) {
+    // On sauvegarde l'id dans la variable globale pour la modification
+    id_modifier = objet.id;
+    let champ = null;
+
+    // On initialise les champs avec la données
+    $.each(objet, function (label, valeur) {
+
+        if (label != 'id') {
+            champ = document.getElementById(id_nom_champ + label);
+            if (champ.nodeName.toLowerCase() == 'input') {
+                if (champ.getAttribute('type') == 'checkbox') {
+                    champ.removeAttribute('checked');
+                    if (valeur) {
+                        champ.setAttribute('checked', 'checked');
+                    }
+                } else {
+                    champ.value = valeur;
+                }
+
+            } else if (champ.nodeName.toLowerCase() == 'select') {
+                // Selection de select
+                let options = Array.from(champ.options);
+                options.forEach((o, i) => {
+                    if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
+                });
+            } else if (champ.nodeName.toLowerCase() == 'textarea') {
+                champ.value = valeur;
+            }
+        }
+    });
+};
 
 //---------------------------------------------------
 
@@ -378,7 +410,7 @@ function action_ajouter(
         suppressionErreurs();
 
         switch (data.code) {
-            case 'SUCCES':               
+            case 'SUCCES':
                 traitement_succes();
                 break;
 
@@ -410,6 +442,11 @@ function action_ajouter(
         if (FONCTION_ECHEC == null) {
             form[0].reset();
             $('#' + NOM_BTN_ANNULER).trigger('click');
+
+            if (id_modifier) {
+                btn.html(texteBtn);
+            }
+
             // On charge les nouvelles données avec la fonction de l'action liste
             action_liste(URL_LISTE, NOM_TABLEAU);
         } else {
@@ -482,7 +519,7 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
         getDateEnre();
 
         switch (data.code) {
-            case 'SUCCES':               
+            case 'SUCCES':
                 traitement_succes(data.html);
                 break;
 
@@ -627,39 +664,6 @@ function action_check(
         };
 
         // Définition des fonctions
-        const traitement_succes = function (objet, id_nom_champ) {
-            // On sauvegarde l'id dans la variable globale pour la modification
-            id_modifier = objet.id;
-            let champ = null;
-
-            // On initialise les champs avec la données
-            $.each(objet, function (label, valeur) {
-
-                if (label != 'id') {
-                    champ = document.getElementById(id_nom_champ + label);
-                    if (champ.nodeName.toLowerCase() == 'input') {
-                        if (champ.getAttribute('type') == 'checkbox') {
-                            champ.removeAttribute('checked');
-                            if (valeur) {
-                                champ.setAttribute('checked', 'checked');
-                            }
-                        } else {
-                            champ.value = valeur;
-                        }
-
-                    } else if (champ.nodeName.toLowerCase() == 'select') {
-                        // Selection de select
-                        let options = Array.from(champ.options);
-                        options.forEach((o, i) => {
-                            if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
-                        });
-                    } else if (champ.nodeName.toLowerCase() == 'textarea') {
-                        champ.value = valeur;
-                    }
-                }
-            });
-        };
-
         const traitement_echec = function (message) {
             Swal.fire({
                 title: "Traitement !",
@@ -670,12 +674,12 @@ function action_check(
         };
 
         // Condition de récupération de la fonction de succes par défaut
-        FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes;
+        FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes_check;
     });
 }
 
 // Action afficher
-function action_afficher(URL, FONCTION_SUCCES = null, NOM_TABLEAU ='dataTable') {
+function action_afficher(URL, FONCTION_SUCCES = null, NOM_TABLEAU = 'dataTable') {
     // Les variables globales
     let table = $('#' + NOM_TABLEAU);
 
@@ -715,17 +719,17 @@ function action_afficher(URL, FONCTION_SUCCES = null, NOM_TABLEAU ='dataTable') 
                 groupe = $('#d-groupe'),
                 liste = "<ul>";
 
-                nomComplet.html(objet.nomComplet); 
-                email.html(objet.email); 
-                actif.html(objet.actif); 
-                verifie.html(objet.verifie); 
+            nomComplet.html(objet.nomComplet);
+            email.html(objet.email);
+            actif.html(objet.actif);
+            verifie.html(objet.verifie);
 
-                objet.groupes.forEach(function(valeur,key){
-                    liste += '<li>' + strUcFirst(valeur) + '</li>'
-                });
+            objet.groupes.forEach(function (valeur, key) {
+                liste += '<li>' + strUcFirst(valeur) + '</li>'
+            });
 
-                liste += "</ul>";
-                groupe.html(liste); 
+            liste += "</ul>";
+            groupe.html(liste);
         };
 
         const traitement_echec = function () {
@@ -736,7 +740,7 @@ function action_afficher(URL, FONCTION_SUCCES = null, NOM_TABLEAU ='dataTable') 
                 timer: 3000
             });
         };
-    // Condition de récupération de la fonction de succes par défaut
+        // Condition de récupération de la fonction de succes par défaut
         FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes;
     });
 }

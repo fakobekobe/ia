@@ -17,7 +17,6 @@ abstract class TraitementAbstrait implements TraitementInterface
         protected ?ServiceEntityRepository $repository = null
         )
     {
-
     }
 
     public function actionAjouter(mixed ...$donnees) : JsonResponse

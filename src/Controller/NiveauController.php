@@ -39,7 +39,8 @@ final class NiveauController extends AbstractController
             request: $request, 
             repository: $this->repository, 
             em: $this->em, 
-            typeForm: self::TYPEFORM
+            typeForm: self::TYPEFORM,
+            donnees: ['form_type'],
         );
 
         if($contenu['reponse'] instanceof Response)
