@@ -33,6 +33,12 @@
 								{{ form_row(form.genre) }}
 								{{ form_row(form.plainPassword) }}
 
+								<div class="form-group">
+									<div class="custom-control custom-checkbox small">
+										{{form_row(form.actif)}}
+									</div>
+								</div>
+
 								<div class="row px-3 justify-content-between">
 									<button type="submit" class="btn btn-secondary  col-md-5" id="ajouter">
 										<i class="typcn typcn-plus"></i>
@@ -61,6 +67,7 @@
 										<th>Email</th>
 										<th>Contact</th>
 										<th>Genre</th>
+										<th>Est actif</th>
 										<th>Actions</th>
 									</tr>
 								</thead>

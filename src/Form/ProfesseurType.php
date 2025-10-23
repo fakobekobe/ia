@@ -7,6 +7,7 @@ use App\Entity\Genre;
 use App\Entity\Professeur;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -70,12 +71,10 @@ class ProfesseurType extends AbstractType
             ->add(child: 'contact', type: textType::class, options: [
                 'trim' => true,
                 'label' => false,
+                'required' => false,
                 'attr' => [
                     'placeholder' => 'Contact',
                     'autocomplete' => 'off',
-                ],
-                'constraints' => [
-                    new NotBlank
                 ],
             ])
             ->add(child: 'genre', type: EntityType::class, options: [
@@ -135,6 +134,10 @@ class ProfesseurType extends AbstractType
                     ],
                 ],
                 'invalid_message' => 'Le mot de passe est différent',
+            ])
+            ->add(child: 'actif', type: CheckboxType::class, options: [
+                'label' => "Est actif",
+                'required' => false,
             ])
         ;
     }

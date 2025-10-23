@@ -72,7 +72,7 @@ class EleveController extends AbstractController
     }
 
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
-    public function modifier(Request $request, int $id) : Response
+    public function modifier(Request $request, int $id, UserPasswordHasherInterface $userPasswordHasher) : Response
     {
         /**
          * Cette méthode modifier du controller permet la modification du formulaire
@@ -82,7 +82,8 @@ class EleveController extends AbstractController
             em: $this->em,  
             request: $request, 
             id: $id,
-            formType: self::TYPEFORM
+            formType: self::TYPEFORM,
+            userPasswordHasher: $userPasswordHasher,
         );       
     }
 

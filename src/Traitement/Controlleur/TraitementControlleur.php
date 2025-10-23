@@ -127,18 +127,12 @@ class TraitementControlleur
             }
         }
         //--------------------------------------------------------------------------------
-
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
-        if ($userPasswordHasher) {
-            $objetRepo->initialiserTraitement(form: $form, em: $em, userPasswordHasher: $userPasswordHasher);
-
-        } else {
-            $objetRepo->initialiserTraitement(form: $form, em: $em);
-        }
+        $objetRepo->initialiserTraitement(form: $form, em: $em);
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        return ($objetRepo->getTraitement())->actionModifier($objet, $is_select);
+        return ($objetRepo->getTraitement())->actionModifier($objet, $is_select, $userPasswordHasher);
     }
 
         /**

@@ -13,6 +13,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use App\Entity\Genre;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\Email;
 
 class EleveType extends AbstractType
@@ -69,12 +70,11 @@ class EleveType extends AbstractType
             ->add(child: 'contact', type: textType::class, options: [
                 'trim' => true,
                 'label' => false,
+                'required' => false,
+
                 'attr' => [
                     'placeholder' => 'Contact',
                     'autocomplete' => 'off',
-                ],
-                'constraints' => [
-                    new NotBlank
                 ],
             ])
             ->add(child: 'genre', type: EntityType::class, options: [
@@ -122,6 +122,10 @@ class EleveType extends AbstractType
                     ],
                 ],
                 'invalid_message' => 'Le mot de passe est différent',
+            ])
+            ->add(child: 'actif', type: CheckboxType::class, options: [
+                'label' => "Est actif",
+                'required' => false,
             ])
         ;
     }

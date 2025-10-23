@@ -30,6 +30,7 @@ class TraitementProfesseur extends TraitementAbstrait
         $objet['contact'] = ($donnees[0])->getContact();
         $objet['genre'] = ($donnees[0])->getGenre()->getId();
         $objet['civilite'] = ($donnees[0])->getCivilite()->getId();
+        $objet['actif'] = ($donnees[0])->isActif();
         return $objet;
     }
 
@@ -49,6 +50,7 @@ class TraitementProfesseur extends TraitementAbstrait
             $contact = ucfirst(string: htmlspecialchars(string: $data->getContact()));
             $genre = ucfirst(string: htmlspecialchars(string: $data->getGenre()->getLibelle()));
             $civilite = ucfirst(string: htmlspecialchars(string: $data->getCivilite()->getLibelle()));
+            $estActif = $data->isActif() ? 'Oui' : 'Non';
             
             $i++;
             $v = ($i != $nb) ? '!x!':'';
@@ -60,6 +62,7 @@ class TraitementProfesseur extends TraitementAbstrait
             $contact . $separateur . 
             $genre . $separateur . 
             $civilite . $separateur . 
+            $estActif . $separateur . 
             $this->lien_a(id: $data->getId(), nom: $email) . $v;
         }
 
@@ -76,6 +79,25 @@ class TraitementProfesseur extends TraitementAbstrait
         $user->setPassword(password: $donnees['donnees'][1]->hashPassword(user: $user, plainPassword: $plainPassword));
 
         $this->em->persist(object: $user);
+        $this->em->flush();
+
+        return new JsonResponse(data: [
+            'code' => self::SUCCES,
+        ]);
+    }
+
+    public function traitementModifierSucces(mixed $objet = null): JsonResponse
+    {
+        /** @var string $plainPassword */
+        $plainPassword = $this->form->get(name: 'plainPassword')->getData();
+
+        $user = $this->form->getData();
+        // On encode le mot de passe en claire. $objet est un objet de UserPasswordHasherInterface
+        if($plainPassword)
+        {
+            $user->setPassword(password: $objet->hashPassword(user: $user, plainPassword: $plainPassword));
+        }
+
         $this->em->flush();
 
         return new JsonResponse(data: [

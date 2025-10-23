@@ -63,13 +63,13 @@ abstract class TraitementAbstrait implements TraitementInterface
             {
                 if($donnees[1])
                 {
-                    return $this->traitementModifierSucces();
+                    return $this->traitementModifierSucces(objet: $donnees[2]);
                 }else{                    
                     $erreurs = Utilitaire::getErreur(form: $this->form);
                                     
                     if(!count(value: $erreurs))
                     {
-                         return $this->traitementModifierSucces();
+                         return $this->traitementModifierSucces(objet: $donnees[2]);
                     }else{
                         return $this->traitementModifierEchec(erreurs: $erreurs);
                     }
