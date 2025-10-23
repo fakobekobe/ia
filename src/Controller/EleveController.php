@@ -2,14 +2,13 @@
 
 namespace App\Controller;
 
-use App\Entity\Eleve;
-use App\Form\EleveType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Form\EleveType;
 use App\Repository\EleveRepository;
 use App\Traitement\Controlleur\TraitementControlleur;
 use Symfony\Component\Form\FormFactoryInterface;

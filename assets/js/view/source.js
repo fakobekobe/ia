@@ -445,6 +445,7 @@ function action_ajouter(
 
             if (id_modifier) {
                 btn.html(texteBtn);
+                id_modifier = 0;
             }
 
             // On charge les nouvelles données avec la fonction de l'action liste
@@ -455,6 +456,7 @@ function action_ajouter(
             if (id_modifier) {
                 let annuler_reduction = $('#annuler_reduction');
                 annuler_reduction.trigger('click');
+                id_modifier = 0;
             }
         }
 
@@ -675,6 +677,37 @@ function action_check(
 
         // Condition de récupération de la fonction de succes par défaut
         FONCTION_SUCCES = FONCTION_SUCCES ? FONCTION_SUCCES : traitement_succes_check;
+    });
+}
+
+function action_check_direct(PARM_URL, NOM_CHAMP, P_TABLE = "dataTable", NOM_BTN = 'ajouter') {
+    let table = $('#' + P_TABLE);
+
+    table.on('click', '.editBtn', function (e) {
+        let $form = new FormData();
+        const id = this.dataset.id;
+        $form.append('id', id);
+        let URL_FETCH = "/" + PARM_URL + "/check/" + id;
+
+        // On sauvegarde et on modifie le bouton du formulaire
+        let Btn = $('#' + NOM_BTN);
+        texteBtn = Btn.html();
+        Btn.html('<i class="typcn typcn-edit"></i> Modifier');
+
+        fetch(URL_FETCH, {
+            method: 'POST',
+            body: $form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json));
+
+        const traitementJson = function (data) {
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes_check(data.objet, NOM_CHAMP);
+                    break;
+            }
+        };
     });
 }
 
