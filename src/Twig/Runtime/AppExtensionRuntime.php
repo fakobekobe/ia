@@ -5,12 +5,14 @@ namespace App\Twig\Runtime;
 use Twig\Extension\RuntimeExtensionInterface;
 use Twig\Environment as TwigE;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 class AppExtensionRuntime implements RuntimeExtensionInterface
 {
     
     public function __construct(
         private TwigE $twig,
+        private TokenStorageInterface $security,
     )
     {
         // Inject dependencies if needed
@@ -56,5 +58,15 @@ HTML;
   private function getForm(FormView $form, string $nomFormulaire): string
   {
     return $this->twig->render(name: "_includes/". $nomFormulaire .".html.twig", context: ["form" => $form]);
+  }
+
+  /**
+   * nom_classe permet de retourner la class de l'utilisateur
+   * @return string
+   */
+  public function nom_classe() : string
+  {
+    $class = $this->security->getToken()->getUser()::class;
+    return strtolower(string: (explode(separator: "\\",string: $class))[2]);
   }
 }

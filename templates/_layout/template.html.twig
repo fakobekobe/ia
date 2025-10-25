@@ -67,21 +67,23 @@
                     </a>
                     <div class="collapse" id="ui-basic">
                     <ul class="nav flex-column sub-menu">
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_inscrire') #}">Admin</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_inscrire') #}">Inscription</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_operation') #}">Questionnaire</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Proposition</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Correction</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Question d'une évaluation</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">--Elève--</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Evaluation</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">--Prof--</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours</a></li>
-                        <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours par classe</a></li>
+                        {% if (app.user|nom_classe == 'superviseur') %}
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_inscrire') #}">Inscription</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_operation') #}">Questionnaire</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Proposition</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Correction</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Question d'une évaluation</a></li>
+                        {% elseif (app.user|nom_classe == 'eleve') %}
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Evaluation</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours</a></li>
+                        {% else %}
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours par classe</a></li>
+                        {% endif %}                      
                     </ul>
                     </div>
                 </li>
+                {% if (app.user|nom_classe == 'superviseur') %}
                 <li class="nav-item">
                     <a class="nav-link" data-toggle="collapse" href="#form-elements" aria-expanded="false" aria-controls="form-elements">
                     <i class="typcn typcn-film menu-icon"></i>
@@ -164,7 +166,8 @@
                         <li class="nav-item"> <a class="nav-link" href="{# path('app_configuration') #}">Configuration</a></li>
                     </ul>
                     </div>
-                </li>             
+                </li>  
+                {% endif %}
             </ul>
         </nav>
         <!-- Fin du menu latéral -->

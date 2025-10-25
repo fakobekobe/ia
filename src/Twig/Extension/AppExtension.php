@@ -15,7 +15,7 @@ class AppExtension extends AbstractExtension
             // If your filter generates SAFE HTML, you should add a third
             // parameter: ['is_safe' => ['html']]
             // Reference: https://twig.symfony.com/doc/3.x/advanced.html#automatic-escaping
-            new TwigFilter(name: 'filter_name', callable: [AppExtensionRuntime::class, 'doSomething']),
+            new TwigFilter(name: 'nom_classe', callable: [AppExtensionRuntime::class, 'nom_classe']),
         ];
     }
 

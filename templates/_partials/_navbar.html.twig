@@ -23,7 +23,7 @@
 			<li class="nav-item nav-profile dropdown">
 				<a class="nav-link dropdown-toggle  pl-0 pr-0" href="#" data-toggle="dropdown" id="profileDropdown">
 					<i class="typcn typcn-user-outline mr-0"></i>
-					<span class="nav-profile-name">{{app.user.getNom()|default('Utilisateur')}}</span>
+					<span class="nav-profile-name">{{app.user.getNomComplet()|default('Utilisateur')}}</span>
 				</a>
 				<div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
 					<a href="{# path('app_compte') #}" class="dropdown-item">
@@ -35,7 +35,7 @@
 						Mot de passe
 					</a>
 					<div>
-						<form method="post" action="{#path('app_logout')#}">
+						<form method="post" action="{{ path('app_logout') }}">
 							<input type="hidden" name="_csrf_token" value="{{csrf_token('logout')}}">
 							<button class="dropdown-item">
 								<i class="typcn typcn-power text-primary"></i>

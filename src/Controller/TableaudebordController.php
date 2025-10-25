@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class TableaudebordController extends AbstractController
 {
-    #[Route(path: '/', name: 'app_tableaudebord')]
+    #[Route(path: '/tableaudebord', name: 'app_tableaudebord')]
     public function index(): Response
     {
         return $this->render('tableaudebord/index.html.twig', [
