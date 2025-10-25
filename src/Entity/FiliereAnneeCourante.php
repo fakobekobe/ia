@@ -51,4 +51,12 @@ class FiliereAnneeCourante
 
         return $this;
     }
+
+    public function getDescription() : string
+    {
+        return $this->getFiliere()->getCycle()->getLibelle() . ' en ' .
+                $this->getFiliere()->getNiveau()->getLibelle() . ' option ' .
+                $this->getFiliere()->getOptions()->getLibelle() . ' ' .
+                $this->getAnneecourante()->getLibelle() ;
+    }
 }

@@ -324,7 +324,7 @@ function strUcFirst(a) {
     return (a + '').charAt(0).toUpperCase() + (a + '').substr(1);
 }
 
-const traitement_succes_check = function (objet, id_nom_champ) {
+const traitement_succes_check = function (objet, id_nom_champ, var_label = null) {
     // On sauvegarde l'id dans la variable globale pour la modification
     id_modifier = objet.id;
     let champ = null;
@@ -350,6 +350,36 @@ const traitement_succes_check = function (objet, id_nom_champ) {
                 options.forEach((o, i) => {
                     if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
                 });
+            } else if (champ.nodeName.toLowerCase() == 'textarea') {
+                champ.value = valeur;
+            }
+        }
+    });
+};
+
+let check_select = function (objet, id_nom_champ, p_label) {
+    // On sauvegarde l'id dans la variable globale pour la modification
+    id_modifier = objet.id;
+    let champ = null;
+
+    // On initialise les champs avec la données
+    $.each(objet, function (label, valeur) {
+        if (label != 'id') {
+            champ = document.getElementById(id_nom_champ + label);
+            if (champ.nodeName.toLowerCase() == 'input') {
+                champ.value = valeur;
+            } else if (champ.nodeName.toLowerCase() == 'select') {
+                // Selection de select
+                if(p_label.includes(label)) // On vérifie si label existe dans le tableau p_label
+                {                    
+                    let options = Array.from(champ.options);
+                    options.forEach((o, i) => {
+                        if (parseInt(o.value) == parseInt(valeur)) champ.selectedIndex = i;
+                    });
+                }else {
+                    champ.innerHTML = valeur;
+                }
+                
             } else if (champ.nodeName.toLowerCase() == 'textarea') {
                 champ.value = valeur;
             }
@@ -633,6 +663,7 @@ function action_check(
     NOM_CHAMP,
     TEXT_TITRE,
     FONCTION_SUCCES = null,
+    LABEL_P = null,
     NOM_TABLEAU = 'dataTable',
     NOM_TITRE = 'ajouterBackdropLabel',
     NOM_BTN = 'ajouter',
@@ -669,7 +700,7 @@ function action_check(
         const traitementJson = function (data) {
             switch (data.code) {
                 case 'SUCCES':
-                    FONCTION_SUCCES(data.objet, NOM_CHAMP);
+                    FONCTION_SUCCES(data.objet, NOM_CHAMP, LABEL_P);
                     break;
 
                 case 'ECHEC':

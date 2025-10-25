@@ -36,6 +36,18 @@ class TraitementControlleur
         if($form->isSubmitted())
         {
             $estValide = $form->isValid();
+            $objet = null;
+
+            //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
+            if($donnees['donnees'][2] ?? null) {
+                $erreur = Utilitaire::getErreur(form: $form);
+                if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
+                    $estValide = true;
+                    $objet = $donnees['donnees'][2]['objet'];
+                }
+            }
+            //--------------------------------------------------------------------------------
+
             // Initialisation du traitement
             $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
             
@@ -47,7 +59,7 @@ class TraitementControlleur
             $userPasswordHasher = $donnees['donnees'][1] ?? null;
 
             // Appel et récupération des données de la méthode du traitement
-            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $userPasswordHasher);
+            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $userPasswordHasher, $objet);
         }else{
             $retour['reponse'] = null;            
         }
@@ -109,6 +121,7 @@ class TraitementControlleur
         string $formType,
         string $nomFormulaire = "form_type",
         mixed $mixe = null,
+        ?string $propriete = null,
         ?UserPasswordHasherInterface $userPasswordHasher = null
     ): Response {
         $objet = $objetRepo->findOneBy(criteria: ['id' => $id]);
@@ -122,7 +135,8 @@ class TraitementControlleur
         if ($mixe) {
             $erreur = Utilitaire::getErreur(form: $form);
             if (count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet']) {
-                $objet->setType(type: $mixe['objet']);
+                $propriete = 'set' . $propriete;
+                $objet->$propriete($mixe['objet']);
                 $is_select = true;
             }
         }
@@ -150,5 +164,27 @@ class TraitementControlleur
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->actionSupprimer($id);
+    }
+
+        /**
+     * select est une méthode qui permet la gestion de la sélection d'une liste déroulante d'un objet
+     * @param \Symfony\Component\HttpFoundation\Request $request
+     * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
+     * @return Response est un tableau qui contient le contenu json ou null selon le cas et un formulaire.
+     */
+    public function select(Request $request, ServiceEntityRepository $objetRepo): Response
+    {
+        // On récupère les paramètres du formulaire envoyé depuis le js
+        $id = $request->request->get(key: 'id');
+        $id = $id ?: 0;
+        $label = $request->request->get(key: 'label');
+
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(repository: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+
+        return $objetRepo->actionSelect(label: $label, mixe: $id);
     }
 }
