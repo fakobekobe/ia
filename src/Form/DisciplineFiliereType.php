@@ -20,10 +20,7 @@ class DisciplineFiliereType extends AbstractType
                 'class' => FiliereAnneeCourante::class,
                 'choice_label' => function (FiliereAnneeCourante $filiere) : string
                 {
-                    return $filiere->getFiliere()->getCycle()->getLibelle() . ' en ' .
-                    $filiere->getFiliere()->getNiveau()->getLibelle() . ' option ' .
-                    $filiere->getFiliere()->getOptions()->getLibelle() . ' ' .
-                    $filiere->getAnneecourante()->getLibelle() ;
+                    return $filiere->getDescription();
 
                 },
                 'label' => false,

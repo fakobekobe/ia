@@ -13,6 +13,7 @@ abstract class Utilitaire
     public const ID_ANNEESCOLAIRE = 'id_anneescolaire';
     public const EXTENSIONS_IMAGES = ['jpg', 'jpeg', 'png', 'gif', 'tiff'];
     public const EXTENSIONS_FICHIERS = ['csv', 'txt'];
+    public const EXTENSIONS_DONNEES = ['jpg', 'jpeg', 'png', 'gif', 'tiff', 'jfif', 'txt', 'docx', 'xls', 'xlsx', 'pdf', 'mp4', 'mp3', 'movie'];
     public const TAILLE_IMAGE = 10000000; // 10Mo
     public const TAILLE_FICHIER = 100000000; // 100Mo
     public const UPLOAD_ERR_OK = 0; 

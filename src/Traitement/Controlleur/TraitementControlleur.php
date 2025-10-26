@@ -38,15 +38,25 @@ class TraitementControlleur
             $estValide = $form->isValid();
             $objet = null;
 
-            //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
-            if($donnees['donnees'][2] ?? null) {
-                $erreur = Utilitaire::getErreur(form: $form);
-                if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
+            // Gestion des cas avec fichier
+            if($donnees['donnees'][3] ?? null)
+            {
+                $objet = $donnees['donnees'][3];
+                if($form->get(name: 'titre')->getData())
+                {
                     $estValide = true;
-                    $objet = $donnees['donnees'][2]['objet'];
                 }
-            }
-            //--------------------------------------------------------------------------------
+            }else{
+                //Gestion du cas du select lorsque la variable $donnees existe ----------------------  
+                if($donnees['donnees'][2] ?? null) {
+                    $erreur = Utilitaire::getErreur(form: $form);
+                    if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
+                        $estValide = true;
+                        $objet = $donnees['donnees'][2]['objet'];
+                    }
+                }
+                //--------------------------------------------------------------------------------
+            }            
 
             // Initialisation du traitement
             $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
