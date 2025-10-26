@@ -13,42 +13,36 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class TraitementControlleur
 {
-    public function __construct(private ?FormFactoryInterface $formFactory = null)
-    {
-    }
+    public function __construct(private ?FormFactoryInterface $formFactory = null) {}
 
     public function ajouter(
-        Request $request, 
-        ServiceEntityRepository $repository, 
+        Request $request,
+        ServiceEntityRepository $repository,
         EntityManagerInterface $em,
         string $typeForm,
         mixed ...$donnees,
-        ) : array
-    {
+    ): array {
         $objet = $repository->new();
         $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
-            'attr' => ['id' => $donnees['donnees'][0]],//$donnees['donnees'][0] = idForm = form_type
+            'attr' => ['id' => $donnees['donnees'][0]], //$donnees['donnees'][0] = idForm = form_type
         ]);
 
         $form->handleRequest(request: $request);
         $retour['form'] = $form;
 
-        if($form->isSubmitted())
-        {
+        if ($form->isSubmitted()) {
             $estValide = $form->isValid();
             $objet = null;
 
             // Gestion des cas avec fichier
-            if($donnees['donnees'][3] ?? null)
-            {
+            if ($donnees['donnees'][3] ?? null) {
                 $objet = $donnees['donnees'][3];
-                if($form->get(name: 'titre')->getData())
-                {
+                if ($form->get(name: 'titre')->getData()) {
                     $estValide = true;
                 }
-            }else{
+            } else {
                 //Gestion du cas du select lorsque la variable $donnees existe ----------------------  
-                if($donnees['donnees'][2] ?? null) {
+                if ($donnees['donnees'][2] ?? null) {
                     $erreur = Utilitaire::getErreur(form: $form);
                     if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
                         $estValide = true;
@@ -56,22 +50,22 @@ class TraitementControlleur
                     }
                 }
                 //--------------------------------------------------------------------------------
-            }            
+            }
 
             // Initialisation du traitement
             $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
-            
+
             /**  
-            * On initialise la variable pour le hashage du mot de passe de l'utilisateur. 
-            * Cas des entités ELeve, Professeur et Superviseur
-            * $donnees['donnees'][0] = $userPasswordHasher ou null
-            */
+             * On initialise la variable pour le hashage du mot de passe de l'utilisateur. 
+             * Cas des entités ELeve, Professeur et Superviseur
+             * $donnees['donnees'][0] = $userPasswordHasher ou null
+             */
             $userPasswordHasher = $donnees['donnees'][1] ?? null;
 
             // Appel et récupération des données de la méthode du traitement
             $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $userPasswordHasher, $objet);
-        }else{
-            $retour['reponse'] = null;            
+        } else {
+            $retour['reponse'] = null;
         }
 
         return $retour;
@@ -83,7 +77,7 @@ class TraitementControlleur
      * @return \Symfony\Component\HttpFoundation\Response une liste d'objet ou une liste vide
      */
     public function liste(mixed ...$donnees): Response //ServiceEntityRepository $objetRepo, ?array $critaire = null, string $propriete
-    {                
+    {
         $critaire = $donnees[1] ?? [];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
@@ -97,7 +91,7 @@ class TraitementControlleur
         return (($donnees[0])->getTraitement())->actionLister($liste, $propriete);
     }
 
-        /**
+    /**
      * check est une méthode qui permet la gestion du chargement des données pour la modification du formulaire
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @param mixed $id
@@ -113,7 +107,7 @@ class TraitementControlleur
         return ($objetRepo->getTraitement())->actionCheck($id, $propriete);
     }
 
-        /**
+    /**
      * modifier est une méthode qui permet la modification du formulaire
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @param \Doctrine\ORM\EntityManagerInterface $em
@@ -159,7 +153,35 @@ class TraitementControlleur
         return ($objetRepo->getTraitement())->actionModifier($objet, $is_select, $userPasswordHasher);
     }
 
-        /**
+    public function modifier_fichier(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        string $typeForm,
+        mixed ...$donnees,
+    ): Response {
+        $objet = $repository->findOneBy(criteria: ['id' => $donnees['donnees'][0]]);
+        $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
+            'attr' => ['id' => $donnees['donnees'][1]],
+        ]);
+
+        $form->handleRequest(request: $request);
+
+        $estValide = null;
+        // Gestion des cas avec fichier
+        $donnees['donnees'][1] = $objet;
+        if ($form->get(name: 'titre')->getData()) {
+            $estValide = true;
+        }
+
+        // Initialisation du traitement
+        $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
+
+        // Appel et récupération des données de la méthode du traitement
+        return ($repository->getTraitement())->actionModifier($estValide, $donnees);
+    }
+
+    /**
      * supprimer est une méthode qui permet la suppression d'un objet
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
      * @param \Doctrine\ORM\EntityManagerInterface $em
@@ -176,7 +198,7 @@ class TraitementControlleur
         return ($objetRepo->getTraitement())->actionSupprimer($id);
     }
 
-        /**
+    /**
      * select est une méthode qui permet la gestion de la sélection d'une liste déroulante d'un objet
      * @param \Symfony\Component\HttpFoundation\Request $request
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo

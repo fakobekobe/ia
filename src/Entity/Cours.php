@@ -3,11 +3,14 @@
 namespace App\Entity;
 
 use App\Repository\CoursRepository;
+use App\Traitement\Utilitaire\Utilitaire;
 use Doctrine\ORM\Mapping as ORM;
 use \DateTime;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CoursRepository::class)]
+#[UniqueEntity(fields: 'fichier')]
 #[ORM\HasLifecycleCallbacks]
 class Cours
 {
@@ -20,7 +23,7 @@ class Cours
     #[Assert\NotBlank]
     private ?string $titre = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, unique: true)]
     #[Assert\NotBlank]
     private ?string $fichier = null;
 
@@ -41,7 +44,7 @@ class Cours
         return $this->titre;
     }
 
-    public function setTitre(string $titre): static
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -53,7 +56,7 @@ class Cours
         return $this->fichier;
     }
 
-    public function setFichier(string $fichier): static
+    public function setFichier(?string $fichier): static
     {
         $this->fichier = $fichier;
 
@@ -72,6 +75,11 @@ class Cours
         return $this;
     }
 
+    public function getDateHTML() : string
+    {
+        return $this->getDatePublication()->format(format: 'd/m/Y à H:i');
+    }
+
     public function getProfesseur(): ?Professeur
     {
         return $this->professeur;
@@ -82,6 +90,11 @@ class Cours
         $this->professeur = $professeur;
 
         return $this;
+    }
+
+    public function getPathFichier() : string
+    {
+        return Utilitaire::getPathImage() . DIRECTORY_SEPARATOR . $this->getFichier();
     }
 
     /**

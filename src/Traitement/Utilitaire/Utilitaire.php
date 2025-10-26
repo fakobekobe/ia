@@ -5,6 +5,7 @@ namespace App\Traitement\Utilitaire;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Symfony\Component\Form\FormInterface;
 use App\Entity\User;
+use ErrorException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 abstract class Utilitaire
@@ -234,7 +235,7 @@ abstract class Utilitaire
      */
     public static function getPathImage() : string
     {
-        return dirname(path: __DIR__,levels: 3) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'images';
+        return dirname(path: __DIR__,levels: 3) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'images';
     }
 
     /**
@@ -288,7 +289,10 @@ abstract class Utilitaire
 
     public static function supprime_image(string $path) : void
     {
-        unlink(filename: $path);
+        try{
+            unlink(filename: $path);
+        }catch(ErrorException $e){            
+        }
     }
 
     //--------------------------------------------
@@ -453,6 +457,11 @@ abstract class Utilitaire
         }
 
         return $tdata;
+    }
+
+    public static function telecharger_cours(string $path) : string
+    {
+        return '<a href="/cours/telecharger/'. $path . '" class="text-info h1" title="Télécharger le fichier"><i class="typcn typcn-folder"></i></a>';
     }
 
 }

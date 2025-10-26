@@ -39,7 +39,7 @@ final class CoursController extends AbstractController
         {            
             $file = $request->files->all(); // Le tableau des fichiers
             $data['image'] = $file['image'];
-            $data['user'] = $this->getUser();
+            $data['user'] = $this->getUser(); // On récupère l'utilisateur connecté
         }        
 
         $contenu = $this->controlleur->ajouter(
@@ -82,15 +82,21 @@ final class CoursController extends AbstractController
     #[Route(path:'/modifier/{id}', name: self::PREFIX_NAME . "_modifier", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
     public function modifier(Request $request, int $id) : Response
     {
+        $data = null;
+        if($request->isMethod(method: 'POST'))
+        {            
+            $file = $request->files->all(); // Le tableau des fichiers
+            $data['image'] = $file['image'];
+        } 
         /**
          * Cette méthode modifier du controller permet la modification du formulaire
          */
-        return $this->controlleur->modifier(
-            objetRepo: $this->repository, 
-            em: $this->em,  
+        return $this->controlleur->modifier_fichier(
             request: $request, 
-            id: $id,
-            formType: self::TYPEFORM
+            repository: $this->repository, 
+            em: $this->em,  
+            typeForm: self::TYPEFORM,
+            donnees: [$id, 'form_type', $data]
         );       
     }
 
@@ -105,5 +111,18 @@ final class CoursController extends AbstractController
             em: $this->em,  
             id: $id,
         );
+    }
+
+    #[Route(path:'/telecharger/{id}', name: self::PREFIX_NAME . "_telecharger", methods: ["GET", "POST"], requirements: ['id' => '[0-9]+'])]
+    public function telecharger(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet le téléchargement de fichier
+         * use Symfony\Component\HttpFoundation\BinaryFileResponse;
+         * $this->file() est une méthode de BinaryFileResponse
+         * $objet->getPathFichier() est le chemin absolu du fichier
+         */
+        $objet = $this->repository->findOneBy(criteria: ['id' => $id]);
+        return $this->file(file: $objet->getPathFichier());
     }
 }

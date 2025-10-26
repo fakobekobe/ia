@@ -63,33 +63,33 @@ abstract class TraitementAbstrait implements TraitementInterface
             {
                 if($donnees[1])
                 {
-                    return $this->traitementModifierSucces(objet: $donnees[2]);
+                    return $this->actionModifierSucces(objet: $donnees[2]);
                 }else{                    
                     $erreurs = Utilitaire::getErreur(form: $this->form);
                                     
                     if(!count(value: $erreurs))
                     {
-                         return $this->traitementModifierSucces(objet: $donnees[2]);
+                         return $this->actionModifierSucces(objet: $donnees[2]);
                     }else{
-                        return $this->traitementModifierEchec(erreurs: $erreurs);
+                        return $this->actionModifierEchec(erreurs: $erreurs);
                     }
                 }                
 
             }  else{
-                return $this->traitementModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
+                return $this->actionModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
             }    
         }else{
-            return $this->traitementModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
+            return $this->actionModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
         }
     }
 
-    public function traitementModifierSucces(mixed $objet = null): JsonResponse
+    public function actionModifierSucces(mixed $objet = null): JsonResponse
     {
         $this->em->flush();
         return new JsonResponse(data: ['code' => self::SUCCES]);
     }
 
-    public function traitementModifierEchec(array $erreurs): JsonResponse
+    public function actionModifierEchec(array $erreurs): JsonResponse
     {
         return new JsonResponse(data: [
             'code' => self::ECHEC,
