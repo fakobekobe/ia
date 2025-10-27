@@ -2,6 +2,8 @@
 
 namespace App\Traitement\Controlleur;
 
+use App\Entity\Classe;
+use App\Entity\Cours;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -71,6 +73,49 @@ class TraitementControlleur
         return $retour;
     }
 
+    public function ajouter_cours_classe(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        string $typeForm,
+        mixed ...$donnees,
+    ): array {
+        $objet = $repository->new();
+        $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
+            'attr' => ['id' => $donnees['donnees'][0]], //$donnees['donnees'][0] = idForm = form_type
+        ]);
+
+        $retour['form'] = $form;
+
+        if ($request->isMethod(method: 'POST')) {
+
+            $data = $request->request->all();
+            $cours = $data['cours_classe']['cours'] ?? null;
+            $classe = $data['cours_classe']['classe'] ?? null;
+            $estValide = false;
+
+            if ($cours and $classe) {
+                // On récupère les objets
+                $classe = $em->getRepository(className: Classe::class)->findOneBy(criteria: ['id' => (int)$classe]);
+                $cours = $em->getRepository(className: Cours::class)->findOneBy(criteria: ['id' => (int)$cours]);
+
+                $objet->setCours($cours);
+                $objet->setClasse($classe);
+                $estValide = true;
+            }
+
+            // Initialisation du traitement
+            $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
+
+            // Appel et récupération des données de la méthode du traitement
+            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, null, $objet);
+        } else {
+            $retour['reponse'] = null;
+        }
+
+        return $retour;
+    }
+
     /**
      * liste est une méthode qui permet la gestion de l'affichage de la liste des objets
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
@@ -89,6 +134,17 @@ class TraitementControlleur
         $propriete = $donnees[2] ?? null; // $donnees[2] est la propriété de l'objet
         //return new JsonResponse(data: ['code' => 'SUCCES', 'data' => 'ok']);
         return (($donnees[0])->getTraitement())->actionLister($liste, $propriete);
+    }
+
+    public function liste_cours_classe(mixed ...$donnees): Response //ServiceEntityRepository $objetRepo, ?array $critaire = null, string $propriete
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
+
+        // On récupère la liste des objets
+        $liste = ($donnees[0])->findAllByUser(id_user: $donnees[1]);
+
+        return (($donnees[0])->getTraitement())->actionLister($liste);
     }
 
     /**
@@ -151,6 +207,38 @@ class TraitementControlleur
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->actionModifier($objet, $is_select, $userPasswordHasher);
+    }
+
+    public function modifier_cours_classe(
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        Request $request,
+        int $id,
+    ): Response {
+        $objet = $objetRepo->findOneBy(criteria: ['id' => $id]);
+
+        $data = $request->request->all();
+        $cours = $data['cours_classe']['cours'] ?? null;
+        $classe = $data['cours_classe']['classe'] ?? null;
+        $estValide = false;
+
+        if ($cours and $classe) {
+            // On récupère les objets
+            $classe = $em->getRepository(className: Classe::class)->findOneBy(criteria: ['id' => (int)$classe]);
+            $cours = $em->getRepository(className: Cours::class)->findOneBy(criteria: ['id' => (int)$cours]);
+
+            $objet->setCours($cours);
+            $objet->setClasse($classe);
+            $estValide = true;
+        }
+
+        //--------------------------------------------------------------------------------
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(em: $em);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->actionModifier($estValide);
     }
 
     public function modifier_fichier(
