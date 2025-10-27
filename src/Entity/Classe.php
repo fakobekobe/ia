@@ -51,4 +51,13 @@ class Classe
 
         return $this;
     }
+
+    public function getDescription() : string
+    {
+        return $this->getFiliere()->getFiliere()->getCycle()->getLibelle() . ' en ' .
+                $this->getFiliere()->getFiliere()->getNiveau()->getLibelle() . ' option ' .
+                $this->getFiliere()->getFiliere()->getOptions()->getLibelle() . ' ' .
+                $this->getFiliere()->getAnneecourante()->getLibelle() . ' ' .
+                $this->getOrdre()->getLibelle() ;
+    }
 }
