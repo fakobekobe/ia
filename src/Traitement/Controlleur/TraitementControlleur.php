@@ -116,6 +116,105 @@ class TraitementControlleur
         return $retour;
     }
 
+    public function index_inscription(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        string $typeForm,
+        mixed ...$donnees,
+    ): array {
+        $objet = $repository->new();
+        $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
+            'attr' => ['id' => $donnees['donnees'][0]], //$donnees['donnees'][0] = idForm = form_type
+        ]);
+
+        $retour['form'] = $form;
+
+        if ($request->isMethod(method: 'POST')) {
+
+            $data = $request->request->all();
+            $id_anneeacademique = $data['inscription']['anneeacademique'] ?? null;
+            $id_classe = $data['inscription']['classe'] ?? null;
+            $data = [];
+
+            if ($id_anneeacademique and !$id_classe) {
+                // On récupère les objets
+                $liste_eleves = $repository->getListeEleves();
+                $liste_eleves_inscrits = $repository->findAllInscriptionByAnneeAcademique(id_anneeAcademique: (int)$id_anneeacademique);
+                
+                $trouver = false;
+                $cpt = 0;
+
+                // On récupère la liste des élèves non inscrits
+                foreach ($liste_eleves as $e) {
+                    $trouver = false;
+
+                    foreach ($liste_eleves_inscrits as $i) {
+                        if ($e->getId() == $i->getEleve()->getId()) {
+                            $trouver = true;
+                        }
+                    }
+
+                    if (!$trouver) {
+                        $data[$cpt]['id'] = $e->getId();
+                        $data[$cpt]['matricule'] = $e->getMatricule();
+                        $data[$cpt]['nomComplet'] = $e->getNomComplet();
+                        $cpt++;
+                    }
+                }
+
+                $code = 'SUCCES';
+                
+            } else if ($id_anneeacademique and $id_classe) {
+                // On récupère la liste des id des élèves cochés
+                $liste_id_inscrit = ($request->request->all())['choix'];
+
+                $cpt = 0;
+                $code = 'ECHEC';
+                $data = 'élève(s) déjà inscrit(s) pour cette année académique dans cette classe.';
+
+
+                // On récupère les objets
+                $classe = $repository->getClasseById(id_classe: $id_classe);
+                $anneeacademique = $repository->getAnneeAcademiqueById(id_anneeacademique: $id_anneeacademique);
+
+                // On inscrit chaque élève
+                foreach ($liste_id_inscrit as $id_eleve) {
+                    $eleve = $repository->getEleveById(id_eleve: $id_eleve);
+                    if ($eleve) {
+                        // Si l'élève n'est pas encore inscrit on l'inscrit
+                        if (!$repository->inscrire_existe(id_eleve: $id_eleve, id_anneeacademique: $id_anneeacademique, id_classe: $id_classe)) {
+                            $objet_inscription = $repository->new();
+                            $objet_inscription->setClasse($classe);
+                            $objet_inscription->setEleve($eleve);
+                            $objet_inscription->setAnneeAcademique($anneeacademique);
+
+                            $em->persist(object: $objet_inscription);
+                            $em->flush();
+
+                            $cpt++;
+
+                            $code = 'SUCCES';
+                            $data = $cpt;
+                        }
+                    }
+                }                
+            }else{               
+                $code = 'ECHEC';
+                $data = "Veuillez renseigner la classe de destination.";        
+            }
+
+            $retour['reponse'] = new JsonResponse(data: [
+                'code' => $code,
+                'data' => $data,
+            ]);
+        } else {
+            $retour['reponse'] = null;
+        }
+
+        return $retour;
+    }
+
     /**
      * liste est une méthode qui permet la gestion de l'affichage de la liste des objets
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo

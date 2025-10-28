@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Inscription' %}
+
+{% block body %}
+	<div class="content-wrapper">
+
+		<div class="row">
+			<div class="col-sm-6">
+				<h5 class="mb-0 font-weight-bold">Gestion > Inscription</h5>
+				<p>Gestion des inscriptions</p>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-12 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-between">
+							<h4 class="card-title mb-3">Liste des inscriptions</h4>
+						</div>
+
+						<!-- Formulaire -->
+						<div class="row justify-content-center mb-5">
+							<div class="col-md-8 bg-light p-3">
+								<h1 class="text-center pb-3">FORMULAIRE D'INSCRIPTION</h1>
+								<div>
+									{{form(form)}}
+										<div class="row px-3 justify-content-between">
+											<button type="submit" class="btn btn-secondary  col-md-5" id="inscrire">
+												<i class="typcn typcn-plus"></i>
+												Inscrire
+											</button>
+											<button type="reset" class="btn btn-primary  col-md-5" id="annulerajouter">
+												<i class="typcn typcn-delete"></i>
+												Annuler
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- Fin du Formulaire -->
+							<div class="row">
+
+								<div class="col-md-5">
+									<h3 class="text-center p-0">Liste des élèves</h3>
+									<!-- Début du Tableau des élèves-->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped mt-5" id="dataTableEleve" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>
+														<div class="custom-control custom-checkbox small">
+															<input type="checkbox" class="custom-control-input" name="check" id="check" title="Cocher">
+															<label class="custom-control-label" for="check"></label>
+														</div>
+													</th>
+													<th>N°</th>
+													<th>Matricule</th>
+													<th>Nom complet</th>
+												</tr>
+											</thead>
+											<tbody id="bodyEleve"></tbody>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+
+								<div class="col-md-7">
+									<h3 class="text-center p-0">Liste des inscrits</h3>
+									<!-- Début du Tableau des inscrits-->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped mt-5" id="dataTableInscription" width="100%" cellspacing="0">
+											<thead>
+												<tr>													
+													<th>N°</th>
+													<th>Matricule</th>
+													<th>Nom complet</th>
+													<th>Classe</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	{% endblock %}
+
+	{% block scripts %}
+		<script src="{{ asset('js/view/inscription.js') }}"></script>
+	{% endblock %}

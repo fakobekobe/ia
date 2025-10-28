@@ -68,7 +68,7 @@
                     <div class="collapse" id="ui-basic">
                     <ul class="nav flex-column sub-menu">
                         {% if (app.user|nom_classe == 'superviseur') %}
-                          <li class="nav-item"> <a class="nav-link" href="{# path('app_inscrire') #}">Inscription</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{{ path('app_inscription') }}">Inscription</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{# path('app_operation') #}">Questionnaire</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Proposition</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Correction</a></li>

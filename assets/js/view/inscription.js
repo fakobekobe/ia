@@ -1,10 +1,8 @@
 // Les variables locales
-const P_URL = 'eleve',
-    P_URL_REINSCRIRE = 'eleve/reinscrire',
-    NOM_FORM_ELEVE = "form_type_eleve",
-    NOM_FORM_CLASSE = "form_type_classe",
-    BTN_CLASSE = "classe_eleve",
-    BTN_REINSCRIRE = "reinscrire",
+const P_URL = 'inscription',
+    NOM_FORM_SELECT = "form_type",
+    BTN_INSCRIRE = "inscrire",
+    BTN_SELECT = "inscription_anneeacademique",
     CHECK = 'check',
     NOM_TABLE = "";
 
@@ -13,24 +11,24 @@ const P_URL = 'eleve',
 function action_affiche_liste(
     PREFIX_URL,
     NOM_FORMULAIRE,
-    NOM_BTN_CLICK,
-    NOM_BODY = 'bodyReinscrire',
-    NOM_TABLEAU = 'dataTableReinscrire',
+    NOM_SELECT,
+    NOM_BODY = 'bodyEleve',
 ) {
     // Les variables globales
     const URL = "/" + PREFIX_URL;
     let loader = $('#bloc-loader');
 
-    let btn = $('#' + NOM_BTN_CLICK);
+    let btn = $('#' + NOM_SELECT);
 
-    btn.on('click', function (e) {
-        e.preventDefault();
+    btn.on('change', function (e) {
+
         // Affichage du chargement
         imageChargement(loader, 'flex');
 
         let form = $('#' + NOM_FORMULAIRE);
         let data = new FormData(form[0]);
-
+        console.log(data);
+        return 0;
         fetch(URL, {
             method: 'POST',
             body: data,
@@ -89,6 +87,7 @@ function action_affiche_liste(
 
         // On charge les nouvelles données avec la fonction de l'action liste
         //action_liste(URL_LISTE, NOM_TABLEAU);
+        action_liste(PREFIX_URL, ID_SELECT);
 
     };
 
@@ -104,7 +103,7 @@ function action_affiche_liste(
 
 }
 
-function action_reinscrire(
+function action_inscrire(
     PREFIX_URL,
     NOM_FORMULAIRE,
     NOM_BTN_CLICK,
@@ -187,41 +186,41 @@ function getListeCheckbox(check_groupe) {
     return liste;
 }
 
-// Exécution de la fonction de l'action ajouter
-action_affiche_liste(P_URL, NOM_FORM_ELEVE, BTN_CLASSE);
-action_reinscrire(P_URL_REINSCRIRE, NOM_FORM_CLASSE, BTN_REINSCRIRE, CHECK);
-
-check_box(CHECK);
-
-// Ciblage onglet versement
-function cible_onglet(P_BTN = "versement", NOM_TABLEAU = 'dataTableInscription') {
+// Action liste
+function action_liste(URL, ID_SELECT, NOM_TABLEAU = 'dataTableInscription') {
     // Les variables globales
+    let URL_FETCH = "/" + URL + "/liste/" + ID_SELECT;
     let table = $('#' + NOM_TABLEAU);
 
-    table.on('click', '.' + P_BTN + 'Btn', function (e) {
-        e.preventDefault();
+    fetch(URL_FETCH)
+        .then(reponse => reponse.json())
+        .then(json => traitementJson(json));
 
-        let inscription_tab = $('#inscription-tab'),
-            versement_tab = $('#' + P_BTN + '-tab'),
-            inscription = $('#inscription'),
-            versement = $('#' + P_BTN),
-            matricule = $('#' + P_BTN + '_type_form_matricule'),
-            btn_matricule_versement = $('#btn_matricule_' + P_BTN);
+    const traitementJson = function (data) {
+        switch (data.code) {
+            case 'SUCCES':
+                traitement_succes(data.html);
+                break;
 
-        inscription_tab.removeClass('active');
-        inscription_tab.attr('aria-selected', 'false');
-        inscription.removeClass('show active');
+            case 'ECHEC':
+                traitement_echec();
+                break;
+        }
+    };
 
-        versement_tab.addClass('active');
-        versement_tab.attr('aria-selected', 'true');
-        versement.addClass('show active');
+    const traitement_succes = function (html) {
+        tableau_data(table, html);
+    };
 
-        // On initialise le champ
-        matricule.val(this.dataset.matricule);
-        btn_matricule_versement.trigger('click');
-    });
+    const traitement_echec = function () {
+        tableau_vide(NOM_TABLEAU, table)
+    };
 }
 
+// Exécution de la fonction de l'action ajouter
+action_affiche_liste(P_URL, NOM_FORM_SELECT, BTN_SELECT);
+action_inscrire(P_URL, NOM_FORM_SELECT, BTN_INSCRIRE, CHECK);
+check_box(CHECK);
 
 
-// On lance les fonctions -------------------------
+
