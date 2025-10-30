@@ -130,18 +130,30 @@ class TraitementControlleur
 
         $retour['form'] = $form;
 
-        if ($request->isMethod(method: 'POST')) {
-
+        if ($request->isMethod(method: 'POST')) {       
+            
             $data = $request->request->all();
             $id_anneeacademique = $data['inscription']['anneeacademique'] ?? null;
             $id_classe = $data['inscription']['classe'] ?? null;
             $data = [];
 
-            if ($id_anneeacademique and !$id_classe) {
+            if (($id_anneeacademique and !$id_classe) or ($id_anneeacademique and empty(($request->request->all())['choix']))) 
+            {
+                
+                // L'utilisateur a cliqué sur le bouton inscription sans cocher la case des élèves
+                if($id_anneeacademique and $id_classe and empty(($request->request->all())['choix']))
+                {
+                    $retour['reponse'] = new JsonResponse(data: [
+                        'code' => 'ECHEC',
+                        'data' => 'Veuillez cocher la case des élèves pour effectuer une inscription.',
+                    ]);
+                    return $retour;
+                }
+
                 // On récupère les objets
                 $liste_eleves = $repository->getListeEleves();
                 $liste_eleves_inscrits = $repository->findAllInscriptionByAnneeAcademique(id_anneeAcademique: (int)$id_anneeacademique);
-                
+
                 $trouver = false;
                 $cpt = 0;
 
@@ -164,13 +176,12 @@ class TraitementControlleur
                 }
 
                 $code = 'SUCCES';
+            } else if ($id_anneeacademique and $id_classe and !empty(($request->request->all())['choix'])) {
                 
-            } else if ($id_anneeacademique and $id_classe) {
                 // On récupère la liste des id des élèves cochés
                 $liste_id_inscrit = ($request->request->all())['choix'];
-
-                $cpt = 0;
                 $code = 'ECHEC';
+                $cpt = 0;
                 $data = 'élève(s) déjà inscrit(s) pour cette année académique dans cette classe.';
 
 
@@ -179,7 +190,8 @@ class TraitementControlleur
                 $anneeacademique = $repository->getAnneeAcademiqueById(id_anneeacademique: $id_anneeacademique);
 
                 // On inscrit chaque élève
-                foreach ($liste_id_inscrit as $id_eleve) {
+                foreach ($liste_id_inscrit as $id_eleve) 
+                {
                     $eleve = $repository->getEleveById(id_eleve: $id_eleve);
                     if ($eleve) {
                         // Si l'élève n'est pas encore inscrit on l'inscrit
@@ -198,10 +210,10 @@ class TraitementControlleur
                             $data = $cpt;
                         }
                     }
-                }                
-            }else{               
+                }
+            } else {
                 $code = 'ECHEC';
-                $data = "Veuillez renseigner la classe de destination.";        
+                $data = "Veuillez renseigner les champs.";
             }
 
             $retour['reponse'] = new JsonResponse(data: [

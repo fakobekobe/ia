@@ -78,7 +78,7 @@ class InscriptionRepository extends ServiceEntityRepository
 
        public function inscrire_existe(int $id_eleve, int $id_anneeacademique, int $id_classe) : ?Inscription
        {
-            return $this->findOneBy(['eleve' => $id_eleve, 'aneeAcademique' => $id_anneeacademique, 'classe' => $id_classe]);
+            return $this->findOneBy(criteria: ['eleve' => $id_eleve, 'anneeAcademique' => $id_anneeacademique, 'classe' => $id_classe]);
        }
 
     //    public function findOneBySomeField($value): ?Inscription

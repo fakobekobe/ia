@@ -5,7 +5,49 @@ const P_URL = 'inscription',
     BTN_SELECT = "inscription_anneeacademique",
     CHECK = 'check',
     NOM_TABLE = "";
+let id_anneeacademique = 0;
 
+// Action liste
+function action_liste(URL, ID_SELECT, NOM_TABLEAU = 'dataTableInscription') {
+    // Les variables globales
+    let URL_FETCH = "/" + URL + "/liste/" + ID_SELECT;
+    let table = $('#' + NOM_TABLEAU);
+
+    fetch(URL_FETCH)
+        .then(reponse => reponse.json())
+        .then(json => traitementJson(json));
+
+    const traitementJson = function (data) {
+        switch (data.code) {
+            case 'SUCCES':
+                traitement_succes(data.html);
+                break;
+
+            case 'ECHEC':
+                traitement_echec();
+                break;
+        }
+    };
+
+    const traitement_succes = function (html) {
+        tableau_data(table, html);
+    };
+
+    const traitement_echec = function () {
+        tableau_vide(NOM_TABLEAU, table)
+    };
+}
+
+function action_annuler(NOM_FORM, NOM_SELECT, ID_SELECT) {
+    $('#' + NOM_FORM)[0].reset();
+    let champ = document.getElementById(NOM_SELECT);
+    let options = Array.from(champ.options);
+    options.forEach((o, i) => {
+        if (parseInt(o.value) == parseInt(ID_SELECT)) champ.selectedIndex = i;
+    });
+
+    $('#' + NOM_SELECT).trigger('change');
+}
 
 // Définition des fonctions d'action-------------
 function action_affiche_liste(
@@ -13,10 +55,12 @@ function action_affiche_liste(
     NOM_FORMULAIRE,
     NOM_SELECT,
     NOM_BODY = 'bodyEleve',
+    NOM_CHAMP = 'anneeacademique',
 ) {
     // Les variables globales
     const URL = "/" + PREFIX_URL;
-    let loader = $('#bloc-loader');
+    let loader = $('#bloc-loader'),
+        id_anneeacademique = '';
 
     let btn = $('#' + NOM_SELECT);
 
@@ -27,8 +71,8 @@ function action_affiche_liste(
 
         let form = $('#' + NOM_FORMULAIRE);
         let data = new FormData(form[0]);
-        console.log(data);
-        return 0;
+        id_anneeacademique = data.get(PREFIX_URL + '[' + NOM_CHAMP + ']');
+
         fetch(URL, {
             method: 'POST',
             body: data,
@@ -48,7 +92,7 @@ function action_affiche_liste(
                 break;
 
             case 'ECHEC':
-                traitement_echec(data.erreurs);
+                traitement_echec(data.data);
                 break;
         }
     };
@@ -86,15 +130,14 @@ function action_affiche_liste(
         body.html(corps);
 
         // On charge les nouvelles données avec la fonction de l'action liste
-        //action_liste(URL_LISTE, NOM_TABLEAU);
-        action_liste(PREFIX_URL, ID_SELECT);
+        action_liste(PREFIX_URL, id_anneeacademique);
 
     };
 
-    const traitement_echec = function (erreurs) {
+    const traitement_echec = function (erreur) {
         Swal.fire({
             title: "Erreur",
-            text: erreurs,
+            text: erreur,
             icon: "error",
             timer: 3000
         });
@@ -107,13 +150,15 @@ function action_inscrire(
     PREFIX_URL,
     NOM_FORMULAIRE,
     NOM_BTN_CLICK,
-    P_CHECK
+    P_CHECK,
+    NOM_SELECT,
+    NOM_CHAMP = 'anneeacademique',
+    NOM_BTN_ANNULER = 'annulerinscrire'
 ) {
     // Les variables globales
     const URL = "/" + PREFIX_URL;
-    let loader = $('#bloc-loader');
-
-    let btn = $('#' + NOM_BTN_CLICK);
+    let loader = $('#bloc-loader'),
+        btn = $('#' + NOM_BTN_CLICK);
 
     btn.on('click', function (e) {
         e.preventDefault();
@@ -122,6 +167,7 @@ function action_inscrire(
 
         let form = $('#' + NOM_FORMULAIRE);
         let data = new FormData(form[0]);
+        id_anneeacademique = data.get(PREFIX_URL + '[' + NOM_CHAMP + ']');
 
         let liste_choix = getListeCheckbox(P_CHECK);
         // On ajoute les valeurs du tableau dans le tableau choix
@@ -161,6 +207,15 @@ function action_inscrire(
             icon: "success",
             timer: 3000
         });
+
+        // On charge les nouvelles données avec la fonction de l'action liste
+        //action_liste(PREFIX_URL, id_anneeacademique);
+        /**
+         * On décoche les case à cocher de la liste des élèves
+         * On exécute le traitement du select anneeAcademique
+         */
+        decocher_checkbox(P_CHECK);
+        action_annuler(NOM_FORMULAIRE, NOM_SELECT, id_anneeacademique);
     };
 
     const traitement_echec = function (erreur) {
@@ -168,7 +223,7 @@ function action_inscrire(
             title: "Erreur",
             text: erreur,
             icon: "error",
-            timer: 3000
+            timer: 5000
         });
     };
 
@@ -186,41 +241,9 @@ function getListeCheckbox(check_groupe) {
     return liste;
 }
 
-// Action liste
-function action_liste(URL, ID_SELECT, NOM_TABLEAU = 'dataTableInscription') {
-    // Les variables globales
-    let URL_FETCH = "/" + URL + "/liste/" + ID_SELECT;
-    let table = $('#' + NOM_TABLEAU);
 
-    fetch(URL_FETCH)
-        .then(reponse => reponse.json())
-        .then(json => traitementJson(json));
-
-    const traitementJson = function (data) {
-        switch (data.code) {
-            case 'SUCCES':
-                traitement_succes(data.html);
-                break;
-
-            case 'ECHEC':
-                traitement_echec();
-                break;
-        }
-    };
-
-    const traitement_succes = function (html) {
-        tableau_data(table, html);
-    };
-
-    const traitement_echec = function () {
-        tableau_vide(NOM_TABLEAU, table)
-    };
-}
 
 // Exécution de la fonction de l'action ajouter
 action_affiche_liste(P_URL, NOM_FORM_SELECT, BTN_SELECT);
-action_inscrire(P_URL, NOM_FORM_SELECT, BTN_INSCRIRE, CHECK);
+action_inscrire(P_URL, NOM_FORM_SELECT, BTN_INSCRIRE, CHECK, BTN_SELECT);
 check_box(CHECK);
-
-
-
