@@ -49,6 +49,79 @@ function action_annuler(NOM_FORM, NOM_SELECT, ID_SELECT) {
     $('#' + NOM_SELECT).trigger('change');
 }
 
+// Action supprimer
+function action_supprimer(URL, NOM_FORMULAIRE, NOM_SELECT, P_CHECK= 'check', NOM_TABLEAU = 'dataTableInscription') {
+    // Les variables globales
+    let table = $('#' + NOM_TABLEAU);
+    const URL_LISTE = URL;
+
+    table.on('click', '.deleteBtn', function (e) {
+        e.preventDefault();
+        Swal.fire({
+            title: "Voulez-vous supprimer cette ligne ?",
+            text: this.dataset.nom,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Oui, j\'en suis sûre !",
+            cancelButtonText: "Annuler",
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                let URL_FETCH = "/" + URL + "/supprimer/" + this.dataset.id;
+                let data = new FormData();
+                data.append('id', this.dataset.id);
+
+                fetch(URL_FETCH, {
+                    method: 'POST',
+                    body: data
+                })
+                    .then(reponse => reponse.json())
+                    .then(json => traitementJson(json));
+            }
+        });
+    });
+
+    const traitementJson = function (data) {
+        switch (data.code) {
+            case 'SUCCES':
+                traitement_succes(data.message);
+                break;
+
+            case 'ECHEC':
+                traitement_echec(data.message);
+                break;
+        }
+    };
+
+    const traitement_succes = function (message) {
+        Swal.fire({
+            title: "Supression !",
+            text: message,
+            icon: "success",
+            timer: 1500
+        });
+
+        /**
+         * On décoche les case à cocher de la liste des élèves
+         * On exécute le traitement du select anneeAcademique
+         */
+        decocher_checkbox(P_CHECK);
+        action_annuler(NOM_FORMULAIRE, NOM_SELECT, id_anneeacademique);
+
+    };
+
+    const traitement_echec = function (message) {
+        Swal.fire({
+            title: "Supression !",
+            text: message,
+            icon: "danger",
+            timer: 1500
+        });
+    };
+}
+
 // Définition des fonctions d'action-------------
 function action_affiche_liste(
     PREFIX_URL,
@@ -59,8 +132,7 @@ function action_affiche_liste(
 ) {
     // Les variables globales
     const URL = "/" + PREFIX_URL;
-    let loader = $('#bloc-loader'),
-        id_anneeacademique = '';
+    let loader = $('#bloc-loader');
 
     let btn = $('#' + NOM_SELECT);
 
@@ -152,8 +224,7 @@ function action_inscrire(
     NOM_BTN_CLICK,
     P_CHECK,
     NOM_SELECT,
-    NOM_CHAMP = 'anneeacademique',
-    NOM_BTN_ANNULER = 'annulerinscrire'
+    NOM_CHAMP = 'anneeacademique'
 ) {
     // Les variables globales
     const URL = "/" + PREFIX_URL;
@@ -241,9 +312,16 @@ function getListeCheckbox(check_groupe) {
     return liste;
 }
 
-
+function reset(NOM_FORM, BTN_ANNULER = "annulerinscrire")
+{
+    $('#' + BTN_ANNULER).on('click', function(e){
+        $('#' + NOM_FORM)[0].reset();
+    });    
+}
 
 // Exécution de la fonction de l'action ajouter
 action_affiche_liste(P_URL, NOM_FORM_SELECT, BTN_SELECT);
 action_inscrire(P_URL, NOM_FORM_SELECT, BTN_INSCRIRE, CHECK, BTN_SELECT);
 check_box(CHECK);
+action_supprimer(P_URL, NOM_FORM_SELECT, BTN_SELECT)
+reset(NOM_FORM_SELECT);
