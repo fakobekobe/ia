@@ -46,10 +46,43 @@ class TraitementControlleur
                 //Gestion du cas du select lorsque la variable $donnees existe ----------------------  
                 if ($donnees['donnees'][2] ?? null) {
                     $erreur = Utilitaire::getErreur(form: $form);
-                    if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
-                        $estValide = true;
-                        $objet = $donnees['donnees'][2]['objet'];
+                    if(count(value: $donnees['donnees'][2]) == 2)
+                    {
+                        // Gestion d'un seul select
+                        if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
+                            $estValide = true;
+                            $objet = $donnees['donnees'][2]['objet'];
+                        }
+                    }else{
+                        // Gestion de 2 select
+                        if(count(value: $erreur) <= 2)
+                        {
+                            $cpt = 0;
+                            foreach($donnees['donnees'][2] as $element)
+                            {
+                                if($element)
+                                {
+                                    foreach($erreur as $key => $value)
+                                    {
+                                        if($element['libelle'] == $key)
+                                        {
+                                            $cpt++;
+                                        }
+                                    }
+
+                                }
+                            }
+
+                            if($cpt == 2)
+                            {
+                                $estValide = true;
+                                $objet['discipline'] = $donnees['donnees'][2][0]['objet'];
+                                $objet['periode'] = $donnees['donnees'][2][1]['objet'];
+                            }                            
+                        }
+                        
                     }
+                    
                 }
                 //--------------------------------------------------------------------------------
             }

@@ -2,8 +2,10 @@
 
 namespace App\Repository;
 
+use App\Entity\AnneeAcademique;
 use App\Entity\DisciplineFiliere;
 use App\Entity\Evaluation;
+use App\Entity\PeriodeAcademique;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\TraitementEvaluation;
@@ -46,6 +48,19 @@ class EvaluationRepository extends ServiceEntityRepository
     {
         $this->setRepository(repository: new DisciplineFiliereRepository(registry: $this->registry));
         return $this->getRepository()->findDisciplineByFiliere(id_filiere: $id_filiere);
+    }
+
+    public function findSelectPeriodeAcademique(int $id) : PeriodeAcademique
+    {
+        $this->setRepository(repository: new PeriodeAcademiqueRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function findAnneeAcademique() : AnneeAcademique
+    {   
+        $id = 1; // Récupérer l'id de l'année courante et le remplacer
+        $this->setRepository(repository: new AnneeAcademiqueRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
 
     //    /**

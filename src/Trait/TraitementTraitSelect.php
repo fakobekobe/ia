@@ -18,7 +18,7 @@ trait TraitementTraitSelect
      */
     public function actionSelect(string $label, mixed $mixe = null) : JsonResponse
     {
-        $objet = $this->findDisciplineByFiliere(id_filiere: $mixe);
+        $objet = $this->findOptionsById(id: $mixe);
         if(!empty($objet))
         {
             return $this->actionSelectSucces(objet: $objet, label: $label);

@@ -43,14 +43,14 @@ class DisciplineFiliereRepository extends ServiceEntityRepository
     * @return DisciplineFiliere[] Un tableau de DisciplineFiliere
     */
 
-    public function findDisciplineByFiliere(int $id_filiere) : array
+    public function findOptionsById(int $id) : array
     {
         return $this->createQueryBuilder(alias: 'x')
             ->select(['x.id', 'd.nom as libelle'])
             ->leftJoin('x.discipline', 'd')
             ->leftJoin('x.filiere', 'f')
-            ->andWhere('x.filiere = :id_filiere')
-            ->setParameter( 'id_filiere',  $id_filiere)
+            ->andWhere('x.filiere = :id')
+            ->setParameter( 'id',  $id)
             ->orderBy(sort: 'x.discipline', order: 'ASC')
             ->getQuery()
             ->getResult()

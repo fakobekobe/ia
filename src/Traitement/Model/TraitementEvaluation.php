@@ -41,18 +41,31 @@ class TraitementEvaluation extends TraitementAbstrait
 
         foreach($donnees[0] as $data)
         {
-            $filiere = ucfirst(string: htmlspecialchars(string: $data->getDisciplineFiliere()->getFiliere()->getDescription()));
-            $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplineFiliere()->getDiscipline()->getNom()));
-            $professeur = ucfirst(string: htmlspecialchars(string: $data->getProfesseur()->getNomComplet()));
+            $filiere = ucfirst(string: htmlspecialchars(string: $data->getDisciplinefiliere()->getFiliere()->getDescription()));
+            $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplinefiliere()->getDiscipline()->getNom()));
+            $cycle = ucfirst(string: htmlspecialchars(string: $data->getPeriodeacademique()->getCycle()->getLibelle()));
+            $periode = ucfirst(string: htmlspecialchars(string: $data->getPeriodeacademique()->getPeriode()->getLibelle()));
+            $classe = ucfirst(string: htmlspecialchars(string: $data->getClasse()->getDescription()));
+            $type = ucfirst(string: htmlspecialchars(string: $data->getType()->getType()));
+            $duree = $data->geDuree();
+            $bareme = $data->geBareme();
+            $date = $data->getDateHTML();
             
-            $nom = $filiere . ' => ' . $discipline . ' => ' . $professeur;
+            $nom = $filiere . ' => ' . $discipline . ' => ' . $cycle . ' => ' . ' => ' . 
+                    $periode . ' => '. $classe;
 
             $i++;
             $v = ($i != $nb) ? '!x!':'';
             $tab .=  $i . $separateur . 
+            $cycle . $separateur . 
+            $periode . $separateur . 
             $filiere . $separateur . 
-            $discipline . $separateur . 
-            $professeur . $separateur . 
+            $discipline . $separateur .
+            $classe . $separateur .
+            $type . $separateur .
+            $duree . $separateur .
+            $bareme . $separateur .
+            $date . $separateur .
             $this->lien_a(id: $data->getId(), nom: $nom) . $v;
         }
 
@@ -62,7 +75,9 @@ class TraitementEvaluation extends TraitementAbstrait
     protected function actionAjouterSucces(mixed ...$donnees) : JsonResponse
     {
         $data = $this->form->getData();
-        $data->setDisciplineFiliere(disciplineFiliere: $donnees['donnees'][2]);
+        $data->setPeriodeacademique($donnees['donnees'][2]['periode']);
+        $data->setDisciplinefiliere($donnees['donnees'][2]['discipline']);
+        $data->setAnneeacademique($this->repository->findAnneeAcademique());
         $this->em->persist(object: $data);
         $this->em->flush();
         return new JsonResponse(data: [

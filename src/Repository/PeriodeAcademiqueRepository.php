@@ -7,6 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\TraitementPeriodeAcademique;
 use App\Trait\TraitementTrait;
+use App\Trait\TraitementTraitSelect;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 
@@ -16,6 +17,7 @@ use Symfony\Component\Form\FormInterface;
 class PeriodeAcademiqueRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
+    use TraitementTraitSelect;
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, PeriodeAcademique::class);
@@ -33,6 +35,26 @@ class PeriodeAcademiqueRepository extends ServiceEntityRepository
     {
         $objet = new TraitementPeriodeAcademique(em: $em, form: $form, repository: $repository); 
         $this->setTraitement(traitement: $objet);
+    }
+
+    /**
+    * findPeriodeByCycle permet de récupérer la liste des PeriodeAcademique selon l'ID du Cycle
+    * @var $id_cycle est l'ID du cycle à rechercher
+    * @return PeriodeAcademique[] Un tableau de PeriodeAcademique
+    */
+
+    public function findOptionsById(int $id) : array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['x.id', 'p.libelle'])
+            ->leftJoin('x.periode', 'p')
+            ->andWhere('x.cycle = :id')
+            ->setParameter( 'id',  $id)
+            ->orderBy(sort: 'p.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
     }
 
     //    /**

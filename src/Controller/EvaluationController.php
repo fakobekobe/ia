@@ -36,7 +36,8 @@ final class EvaluationController extends AbstractController
     public function ajouter(Request $request): Response
     {
         // Gestion du cas du champ select ----------------------
-        $select = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'discipline');         
+        $discipline = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'discipline');         
+        $periode = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'periode', methode: "findSelectPeriodeAcademique");         
         //-----------------------------------------------------------------
 
         $contenu = $this->controlleur->ajouter(
@@ -44,7 +45,7 @@ final class EvaluationController extends AbstractController
             repository: $this->repository, 
             em: $this->em, 
             typeForm: self::TYPEFORM,
-            donnees: ['form_type', null, $select],
+            donnees: ['form_type', null, [$discipline, $periode, null]],
         );
 
         if($contenu['reponse'] instanceof Response)
@@ -114,7 +115,7 @@ final class EvaluationController extends AbstractController
     /**
      * Fonction Interne permettant la création du tableau de gestion du select
      */
-    private function getObjetSelect(Request $request, ServiceEntityRepository $repo, string $formType, string $champ): ?array
+    private function getObjetSelect(Request $request, ServiceEntityRepository $repo, string $formType, string $champ, string $methode = "findSelect"): ?array
     {
         $objet = null; // La variable contenu l'objet
         if($request->isMethod(method: 'POST'))
@@ -123,7 +124,7 @@ final class EvaluationController extends AbstractController
             $id_objet = (int)(($request->request->all())[$formType][$champ]);   
 
             // On récupère l'objet 
-            $objet = $repo->findSelect(id: $id_objet);
+            $objet = $repo->$methode(id: $id_objet);
 
             // On définit les données à retourner
             if($objet)

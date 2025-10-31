@@ -15,6 +15,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -100,25 +101,21 @@ class EvaluationType extends AbstractType
                     new NotBlank,
                 ],
             ])
-            ->add('anneeacademqiue', EntityType::class, [
-                'class' => AnneeAcademique::class,
-                'choice_label' => 'libelle',
-                'label' => false,
-                'placeholder' => '--- Année academique ---',
-                'attr' => [
-                    'class' => 'form-control'
-                ],
-                'constraints' => [
-                    new NotBlank,
-                ],
-            ])
-            ->add(child: 'date', type:DateTimeType::class, options: [
-
-            ])
             ->add(child: 'duree', type: IntegerType::class, options: [
-
+                'label' => 'Durée en heure',
+                'required' => false,
+                'attr' => [
+                    'min' => 1
+                ],
             ])
-            ->add(child: 'bareme', type: IntegerType::class)
+            ->add(child: 'bareme', type: IntegerType::class, options: [
+                'label' => 'Barème',
+                'attr' => [
+                    'min' => 1
+                ],
+            ],)
+            ->add(child: 'date', type:DateTimeType::class, options: [] )
+            ->add('Envoyer' , SubmitType::class)
         ;
     }
 

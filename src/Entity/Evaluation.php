@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\EvaluationRepository;
 use Doctrine\ORM\Mapping as ORM;
 use \DateTime;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EvaluationRepository::class)]
 class Evaluation
@@ -32,15 +33,20 @@ class Evaluation
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?AnneeAcademique $anneeacademqiue = null;
+    private ?AnneeAcademique $anneeacademique = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank]
     private ?DateTime $date = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank]
+    #[Assert\Positive()]
     private ?int $duree = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank]
+    #[Assert\Positive()]
     private ?int $bareme = null;
 
     public function getId(): ?int
@@ -96,14 +102,14 @@ class Evaluation
         return $this;
     }
 
-    public function getAnneeacademqiue(): ?AnneeAcademique
+    public function getAnneeacademique(): ?AnneeAcademique
     {
-        return $this->anneeacademqiue;
+        return $this->anneeacademique;
     }
 
-    public function setAnneeacademqiue(?AnneeAcademique $anneeacademqiue): static
+    public function setAnneeacademique(?AnneeAcademique $anneeacademique): static
     {
-        $this->anneeacademqiue = $anneeacademqiue;
+        $this->anneeacademique = $anneeacademique;
 
         return $this;
     }
@@ -118,6 +124,11 @@ class Evaluation
         $this->date = $date;
 
         return $this;
+    }
+
+    public function getDateHTML(): string
+    {
+        return $this->date->format(format: 'd/m/Y') ?? '';
     }
 
     public function getDuree(): ?int
