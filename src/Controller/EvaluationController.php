@@ -38,6 +38,8 @@ final class EvaluationController extends AbstractController
         // Gestion du cas du champ select ----------------------
         $discipline = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'discipline');         
         $periode = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'periode', methode: "findSelectPeriodeAcademique");         
+        $classe = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'classe', methode: "findSelectClasse");         
+        $filiere = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'filiere', methode: "findSelectFiliere");         
         //-----------------------------------------------------------------
 
         $contenu = $this->controlleur->ajouter(
@@ -45,7 +47,7 @@ final class EvaluationController extends AbstractController
             repository: $this->repository, 
             em: $this->em, 
             typeForm: self::TYPEFORM,
-            donnees: ['form_type', null, [$discipline, $periode, null]],
+            donnees: ['form_type', null, [$discipline, $periode, $classe, $filiere]],
         );
 
         if($contenu['reponse'] instanceof Response)
@@ -84,7 +86,10 @@ final class EvaluationController extends AbstractController
          * Cette méthode modifier du controller permet la modification du formulaire
          */
         // Gestion du cas du champ select ----------------------
-        $select = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'discipline_filiere_professeur', champ: 'discipline');       
+        $discipline = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'discipline');         
+        $periode = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'periode', methode: "findSelectPeriodeAcademique");         
+        $classe = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'classe', methode: "findSelectClasse");         
+        $filiere = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'evaluation', champ: 'filiere', methode: "findSelectFiliere");         
         //-----------------------------------------------------------------
 
         return $this->controlleur->modifier(
@@ -94,8 +99,7 @@ final class EvaluationController extends AbstractController
             id: $id,
             formType: self::TYPEFORM,
             nomFormulaire : "form_type",
-            mixe: $select,
-            propriete: 'DisciplineFiliere',
+            mixe: [$discipline, $periode, $classe, $filiere],
         );       
     }
 

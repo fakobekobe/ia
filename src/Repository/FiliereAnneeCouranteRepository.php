@@ -7,6 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\TraitementFiliereAnneeCourante;
 use App\Trait\TraitementTrait;
+use App\Trait\TraitementTraitSelect;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 
@@ -16,6 +17,7 @@ use Symfony\Component\Form\FormInterface;
 class FiliereAnneeCouranteRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
+    use TraitementTraitSelect;
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, FiliereAnneeCourante::class);
@@ -35,28 +37,26 @@ class FiliereAnneeCouranteRepository extends ServiceEntityRepository
         $this->setTraitement(traitement: $objet);
     }
 
-    //    /**
-    //     * @return FiliereAnneeCourante[] Returns an array of FiliereAnneeCourante objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('f')
-    //            ->andWhere('f.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('f.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+    * findOptionsById permet de récupérer la liste des Filiere selon l'ID du Cycle
+    * @var $id est l'ID du Cycle à rechercher
+    * @return FiliereAnneeCourante[] Un tableau de FiliereAnneeCourante
+    */
 
-    //    public function findOneBySomeField($value): ?FiliereAnneeCourante
-    //    {
-    //        return $this->createQueryBuilder('f')
-    //            ->andWhere('f.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function findOptionsById(int $id) : array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['x.id', "CONCAT(c.libelle, ' en ', n.libelle, ' option ', o.libelle, ' ', a.libelle) as libelle"]) 
+            ->leftJoin('x.anneecourante', 'a')
+            ->leftJoin('x.filiere', 'f')
+            ->leftJoin('f.cycle', 'c')
+            ->leftJoin('f.niveau', 'n')
+            ->leftJoin('f.options', 'o')
+            ->andWhere('f.cycle = :id')
+            ->setParameter( 'id',  $id)
+            ->orderBy(sort: 'x.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
 }

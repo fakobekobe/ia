@@ -46,43 +46,35 @@ class TraitementControlleur
                 //Gestion du cas du select lorsque la variable $donnees existe ----------------------  
                 if ($donnees['donnees'][2] ?? null) {
                     $erreur = Utilitaire::getErreur(form: $form);
-                    if(count(value: $donnees['donnees'][2]) == 2)
-                    {
+                    if (count(value: $donnees['donnees'][2]) == 2) {
                         // Gestion d'un seul select
                         if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
                             $estValide = true;
                             $objet = $donnees['donnees'][2]['objet'];
                         }
-                    }else{
-                        // Gestion de 2 select
-                        if(count(value: $erreur) <= 2)
-                        {
+                    } else {
+                        // Gestion de 4 select
+                        if (count(value: $erreur) <= 4) {
                             $cpt = 0;
-                            foreach($donnees['donnees'][2] as $element)
-                            {
-                                if($element)
-                                {
-                                    foreach($erreur as $key => $value)
-                                    {
-                                        if($element['libelle'] == $key)
-                                        {
+                            foreach ($donnees['donnees'][2] as $element) {
+                                if ($element) {
+                                    foreach ($erreur as $key => $value) {
+                                        if ($element['libelle'] == $key) {
                                             $cpt++;
                                         }
                                     }
-
                                 }
                             }
 
-                            if($cpt == 2)
-                            {
+                            if ($cpt == 4) {
                                 $estValide = true;
                                 $objet['discipline'] = $donnees['donnees'][2][0]['objet'];
                                 $objet['periode'] = $donnees['donnees'][2][1]['objet'];
-                            }                            
+                                $objet['classe'] = $donnees['donnees'][2][2]['objet'];
+                                //$objet['filiere'] = $donnees['donnees'][2][3]['objet'];
+                            }
                         }
-                        
                     }
-                    
                 }
                 //--------------------------------------------------------------------------------
             }
@@ -163,19 +155,17 @@ class TraitementControlleur
 
         $retour['form'] = $form;
 
-        if ($request->isMethod(method: 'POST')) {       
-            
+        if ($request->isMethod(method: 'POST')) {
+
             $data = $request->request->all();
             $id_anneeacademique = $data['inscription']['anneeacademique'] ?? null;
             $id_classe = $data['inscription']['classe'] ?? null;
             $data = [];
 
-            if (($id_anneeacademique and !$id_classe) or ($id_anneeacademique and empty(($request->request->all())['choix']))) 
-            {
-                
+            if (($id_anneeacademique and !$id_classe) or ($id_anneeacademique and empty(($request->request->all())['choix']))) {
+
                 // L'utilisateur a cliqué sur le bouton inscription sans cocher la case des élèves
-                if($id_anneeacademique and $id_classe and empty(($request->request->all())['choix']))
-                {
+                if ($id_anneeacademique and $id_classe and empty(($request->request->all())['choix'])) {
                     $retour['reponse'] = new JsonResponse(data: [
                         'code' => 'ECHEC',
                         'data' => 'Veuillez cocher la case des élèves pour effectuer une inscription.',
@@ -210,7 +200,7 @@ class TraitementControlleur
 
                 $code = 'SUCCES';
             } else if ($id_anneeacademique and $id_classe and !empty(($request->request->all())['choix'])) {
-                
+
                 // On récupère la liste des id des élèves cochés
                 $liste_id_inscrit = ($request->request->all())['choix'];
                 $code = 'ECHEC';
@@ -223,8 +213,7 @@ class TraitementControlleur
                 $anneeacademique = $repository->getAnneeAcademiqueById(id_anneeacademique: $id_anneeacademique);
 
                 // On inscrit chaque élève
-                foreach ($liste_id_inscrit as $id_eleve) 
-                {
+                foreach ($liste_id_inscrit as $id_eleve) {
                     $eleve = $repository->getEleveById(id_eleve: $id_eleve);
                     if ($eleve) {
                         // Si l'élève n'est pas encore inscrit on l'inscrit
@@ -342,6 +331,26 @@ class TraitementControlleur
                 $propriete = 'set' . $propriete;
                 $objet->$propriete($mixe['objet']);
                 $is_select = true;
+            } else {
+                // Gestion de 4 select
+                $cpt = 0;
+                foreach ($mixe as $element) {
+                    if ($element) {
+                        foreach ($erreur as $key => $value) {
+                            if ($element['libelle'] == $key) {
+                                $cpt++;
+                            }
+                        }
+                    }
+                }
+
+                if ($cpt == 4) {
+                    $is_select = true;
+                    $objet->setDisciplinefiliere($mixe[0]['objet']);
+                    $objet->setPeriodeacademique($mixe[1]['objet']);
+                    $objet->setClasse($mixe[2]['objet']);
+                    //$objet['filiere'] = $mixe[3]['objet'];
+                }
             }
         }
         //--------------------------------------------------------------------------------

@@ -38,8 +38,8 @@ class PeriodeAcademiqueRepository extends ServiceEntityRepository
     }
 
     /**
-    * findPeriodeByCycle permet de récupérer la liste des PeriodeAcademique selon l'ID du Cycle
-    * @var $id_cycle est l'ID du cycle à rechercher
+    * findOptionsById permet de récupérer la liste des PeriodeAcademique selon l'ID du Cycle
+    * @var $id est l'ID du cycle à rechercher
     * @return PeriodeAcademique[] Un tableau de PeriodeAcademique
     */
 
@@ -54,8 +54,8 @@ class PeriodeAcademiqueRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
-
     }
+
 
     //    /**
     //     * @return PeriodeAcademique[] Returns an array of PeriodeAcademique objects

@@ -7,6 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\TraitementClasse;
 use App\Trait\TraitementTrait;
+use App\Trait\TraitementTraitSelect;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 
@@ -16,6 +17,7 @@ use Symfony\Component\Form\FormInterface;
 class ClasseRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
+    use TraitementTraitSelect;
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Classe::class);
@@ -33,6 +35,31 @@ class ClasseRepository extends ServiceEntityRepository
     {
         $objet = new TraitementClasse(em: $em, form: $form, repository: $repository); 
         $this->setTraitement(traitement: $objet);
+    }
+
+   /**
+    * findOptionsById permet de récupérer la liste des Classes selon l'ID du FiliereAnneeCourante
+    * @var $id est l'ID du FiliereAnneeCourante à rechercher
+    * @return Classe[] Un tableau de Classe
+    */
+
+    public function findOptionsById(int $id) : array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['x.id', "CONCAT(c.libelle, ' en ', n.libelle, ' option ', o.libelle, ' ', a.libelle, ' ', r.libelle) as libelle"]) 
+            ->leftJoin('x.filiere', 'f')
+            ->leftJoin('x.ordre', 'r')
+            ->leftJoin('f.anneecourante', 'a')
+            ->leftJoin('f.filiere', 'fi')
+            ->leftJoin('fi.cycle', 'c')
+            ->leftJoin('fi.niveau', 'n')
+            ->leftJoin('fi.options', 'o')
+            ->andWhere('x.filiere = :id')
+            ->setParameter( 'id',  $id)
+            ->orderBy(sort: 'f.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
     }
 
     //    /**

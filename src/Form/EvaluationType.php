@@ -2,20 +2,14 @@
 
 namespace App\Form;
 
-use App\Entity\AnneeAcademique;
-use App\Entity\Classe;
 use App\Entity\Cycle;
-use App\Entity\DisciplineFiliere;
 use App\Entity\Evaluation;
-use App\Entity\FiliereAnneeCourante;
-use App\Entity\PeriodeAcademique;
 use App\Entity\TypeEvaluation;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -50,20 +44,12 @@ class EvaluationType extends AbstractType
                 ],
             ])
         
-            ->add(child: 'filiere', type: EntityType::class, options: [
-                'class' => FiliereAnneeCourante::class,
+            ->add(child: 'filiere', type: ChoiceType::class, options: [
                 'mapped' => false,
-                'choice_label' => function (FiliereAnneeCourante $filiere) : string
-                {
-                    return $filiere->getDescription();
-                },
                 'label' => false,
                 'placeholder' => '--- Filière ---',
                 'attr' => [
                     'class' => 'form-control'
-                ],
-                'constraints' => [
-                    new NotBlank,
                 ],
             ])
             ->add(child: 'discipline', type: ChoiceType::class, options: [
@@ -74,20 +60,13 @@ class EvaluationType extends AbstractType
                     'class' => 'form-control'
                 ],
             ])
-            ->add('classe', EntityType::class, [
-                'class' => Classe::class,
-                'choice_label' => function (Classe $classe) : string
-                {
-                    return $classe->getDescription();
-                },
+            ->add('classe', ChoiceType::class, [
                 'label' => false,
+                'mapped' => false,
                 'placeholder' => '--- Classe ---',
                 'attr' => [
                     'class' => 'form-control'
-                ],
-                'constraints' => [
-                    new NotBlank,
-                ],
+                ],                
             ])
             ->add('typeevaluation', EntityType::class, [
                 'class' => TypeEvaluation::class,
@@ -115,7 +94,6 @@ class EvaluationType extends AbstractType
                 ],
             ],)
             ->add(child: 'date', type:DateTimeType::class, options: [] )
-            ->add('Envoyer' , SubmitType::class)
         ;
     }
 

@@ -25,10 +25,25 @@ class TraitementEvaluation extends TraitementAbstrait
     {
 
         $objet['id'] = ($donnees[0])->getId();
-        $objet['filiere'] = ($donnees[0])->getDisciplineFiliere()->getFiliere()->getId();
-        $objet['professeur'] = ($donnees[0])->getProfesseur()->getId();
-        $liste = $this->repository->getListeDisciplines(id_filiere: $objet['filiere']);
-        $objet['discipline'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Discipline', index: ($donnees[0])->getDisciplineFiliere()->getId()) : "<option value=\"\">--- Discipline ---</option>";
+        $objet['cycle'] = ($donnees[0])->getPeriodeacademique()->getCycle()->getId();
+        $liste = $this->repository->getListePeriodes(id_cycle: $objet['cycle']);
+        $objet['periode'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Periode', index: ($donnees[0])->getPeriodeacademique()->getId()) : "<option value=\"\">--- Période ---</option>";
+        $liste = $this->repository->getListeFilieres(id_cycle: $objet['cycle']);
+
+        $id_filiere = ($donnees[0])->getDisciplinefiliere()->getFiliere()->getId();
+        $objet['filiere'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Filiere', index: $id_filiere) : "<option value=\"\">--- Filière ---</option>";
+
+        $liste = $this->repository->getListeDisciplines(id_filiere: $id_filiere);
+        $objet['discipline'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Discipline', index: ($donnees[0])->getDisciplinefiliere()->getId()) : "<option value=\"\">--- Discipline ---</option>";
+        
+        $liste = $this->repository->getListeClasses(id_filiere: $id_filiere);
+        $objet['classe'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Classe', index: ($donnees[0])->getClasse()->getId()) : "<option value=\"\">--- Classe ---</option>";
+        
+        $objet['typeevaluation'] = ($donnees[0])->getTypeevaluation()->getId();
+        $objet['duree'] = ($donnees[0])->getDuree();
+        $objet['bareme'] = ($donnees[0])->getBareme();
+        $objet['date'] = ($donnees[0])->getDateHTML();
+        
         return $objet;
     }
 
@@ -46,13 +61,12 @@ class TraitementEvaluation extends TraitementAbstrait
             $cycle = ucfirst(string: htmlspecialchars(string: $data->getPeriodeacademique()->getCycle()->getLibelle()));
             $periode = ucfirst(string: htmlspecialchars(string: $data->getPeriodeacademique()->getPeriode()->getLibelle()));
             $classe = ucfirst(string: htmlspecialchars(string: $data->getClasse()->getDescription()));
-            $type = ucfirst(string: htmlspecialchars(string: $data->getType()->getType()));
-            $duree = $data->geDuree();
-            $bareme = $data->geBareme();
-            $date = $data->getDateHTML();
+            $type = ucfirst(string: htmlspecialchars(string: $data->getTypeevaluation()->getType()));
+            $duree = $data->getDuree();
+            $bareme = $data->getBareme();
+            $date = $data->getDateAffichage();
             
-            $nom = $filiere . ' => ' . $discipline . ' => ' . $cycle . ' => ' . ' => ' . 
-                    $periode . ' => '. $classe;
+            $nom = $classe . ' => ' . $type . ' => ' . $date;
 
             $i++;
             $v = ($i != $nb) ? '!x!':'';
@@ -77,6 +91,7 @@ class TraitementEvaluation extends TraitementAbstrait
         $data = $this->form->getData();
         $data->setPeriodeacademique($donnees['donnees'][2]['periode']);
         $data->setDisciplinefiliere($donnees['donnees'][2]['discipline']);
+        $data->setClasse($donnees['donnees'][2]['classe']);
         $data->setAnneeacademique($this->repository->findAnneeAcademique());
         $this->em->persist(object: $data);
         $this->em->flush();

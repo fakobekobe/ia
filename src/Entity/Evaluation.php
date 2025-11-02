@@ -126,9 +126,14 @@ class Evaluation
         return $this;
     }
 
-    public function getDateHTML(): string
+    public function getDateAffichage(): string
     {
         return $this->date->format(format: 'd/m/Y') ?? '';
+    }
+
+    public function getDateHTML(): string
+    {
+        return $this->date->format(format: "Y-m-d\\TH:i") ?? '';
     }
 
     public function getDuree(): ?int

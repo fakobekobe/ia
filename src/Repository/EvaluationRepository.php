@@ -3,8 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\AnneeAcademique;
+use App\Entity\Classe;
 use App\Entity\DisciplineFiliere;
 use App\Entity\Evaluation;
+use App\Entity\FiliereAnneeCourante;
 use App\Entity\PeriodeAcademique;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -47,7 +49,25 @@ class EvaluationRepository extends ServiceEntityRepository
     public function getListeDisciplines(int $id_filiere) : array
     {
         $this->setRepository(repository: new DisciplineFiliereRepository(registry: $this->registry));
-        return $this->getRepository()->findDisciplineByFiliere(id_filiere: $id_filiere);
+        return $this->getRepository()->findOptionsById(id: $id_filiere);
+    }
+
+    public function getListePeriodes(int $id_cycle) : array
+    {
+        $this->setRepository(repository: new PeriodeAcademiqueRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id_cycle);
+    }
+
+    public function getListeFilieres(int $id_cycle) : array
+    {
+        $this->setRepository(repository: new FiliereAnneeCouranteRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id_cycle);
+    }
+
+    public function getListeClasses(int $id_filiere) : array
+    {
+        $this->setRepository(repository: new ClasseRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id_filiere);
     }
 
     public function findSelectPeriodeAcademique(int $id) : PeriodeAcademique
@@ -55,7 +75,18 @@ class EvaluationRepository extends ServiceEntityRepository
         $this->setRepository(repository: new PeriodeAcademiqueRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
-
+    
+    public function findSelectClasse(int $id) : Classe
+    {
+        $this->setRepository(repository: new ClasseRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+    
+    public function findSelectFiliere(int $id) : FiliereAnneeCourante
+    {
+        $this->setRepository(repository: new FiliereAnneeCouranteRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
     public function findAnneeAcademique() : AnneeAcademique
     {   
         $id = 1; // Récupérer l'id de l'année courante et le remplacer
