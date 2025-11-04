@@ -1,0 +1,173 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Questionnaire' %}
+
+{% block body %}
+	<div class="content-wrapper">
+
+		<div class="row">
+			<div class="col-sm-6">
+				<h5 class="mb-0 font-weight-bold">Gestion > Questionnaire</h5>
+				<p>Gestion des questionnaires</p>
+			</div>
+		</div>
+
+		<!-- Les onglets -->
+		<div class="row">
+			<div class="card col-lg-12">
+				<div class="card-header">
+					<ul class="nav nav-tabs card-header-tabs pull-right" id="myTab" role="tablist">
+						<li class="nav-item">
+							<a class="nav-link active" id="questionnaire-tab" data-toggle="tab" href="#questionnaire" role="tab" aria-controls="questionnaire" aria-selected="true">Questionnaire</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="proposition-tab" data-toggle="tab" href="#proposition" role="tab" aria-controls="proposition" aria-selected="false">Proposition</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" id="correction-tab" data-toggle="tab" href="#correction" role="tab" aria-controls="correction" aria-selected="false">Correction</a>
+						</li>
+					</ul>
+				</div>
+
+				<div class="card-body p-0">
+					<div
+						class="tab-content" id="myTabContent">
+						<!-- questionnaire -->
+						<div class="tab-pane fade show active" id="questionnaire" role="tabpanel" aria-labelledby="questionnaire-tab">
+
+							<div class="row">
+								<div class="col-lg-12">
+									<div class="d-flex flex-wrap justify-content-between">
+										<h4 class="card-title mb-3">Liste des questionnaires</h4>
+										<div class="mb-3">
+											<button class="m-0 font-weight-bold btn btn-secondary btn-sm" data-toggle="modal" data-target="#ajouterBackdrop">
+												<i class="typcn typcn-plus"></i>
+												Ajouter une question
+											</button>
+											<!-- Appel de la fonction d'extension de twig -->
+											{{app_modal_btn(form: form_questionnaire, titre: 'Ajouter une question') | raw }}
+											<!-- -->
+
+										</div>
+									</div>
+								</div>
+
+								<div
+									class="col-lg-12">
+									<!-- Début du Tableau -->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped" id="dataTableQuestionnaire" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>N°</th>
+													<th>Professeur</th>
+													<th>Filière</th>
+													<th>Type du questionnaire</th>
+													<th>Date</th>
+													<th>Actions</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+							</div>
+						</div>
+
+						<!-- proposition -->
+						<div class="tab-pane fade" id="proposition" role="tabpanel" aria-labelledby="proposition-tab">
+							<!-- Formulaire -->
+							<div class="row">
+								<div class="col-lg-12">
+									<div class="d-flex flex-wrap justify-content-between">
+										<h4 class="card-title mb-3">Liste des propositions</h4>
+										<div class="mb-3">
+											<button class="m-0 font-weight-bold btn btn-secondary btn-sm" data-toggle="modal" data-target="#ajouter_propositionBackdrop">
+												<i class="typcn typcn-plus"></i>
+												Ajouter une proposition
+											</button>
+											<!-- Appel de la fonction d'extension de twig -->
+											{{app_modal_btn(form: form_proposition, titre: 'Ajouter une proposition', nomModal: 'ajouter_proposition') | raw }}
+											<!-- -->
+
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Tableau -->
+							<div class="row">
+								<div
+									class="col-lg-12">
+									<!-- Début du Tableau -->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped" id="dataTableProposition" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>N°</th>
+													<th>N° Questionnaire</th>
+													<th>Contenu</th>
+													<th>Actions</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+							</div>
+						</div>
+
+						<!-- correction -->
+						<div class="tab-pane fade" id="correction" role="tabpanel" aria-labelledby="correction-tab">
+							<!-- Formulaire -->
+							<div class="row">
+								<div class="col-lg-12">
+									<div class="d-flex flex-wrap justify-content-between">
+										<h4 class="card-title mb-3">Liste des corrections</h4>
+										<div class="mb-3">
+											<button class="m-0 font-weight-bold btn btn-secondary btn-sm" data-toggle="modal" data-target="#ajouter_correctionBackdrop">
+												<i class="typcn typcn-plus"></i>
+												Ajouter une correction
+											</button>
+											<!-- Appel de la fonction d'extension de twig -->
+											{{app_modal_btn(form: form_correction, titre: 'Ajouter une correction', nomModal: 'ajouter_correction') | raw }}
+											<!-- -->
+
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Tableau -->
+							<div class="row">
+								<div
+									class="col-lg-12">
+									<!-- Début du Tableau -->
+									<div class="table-responsive">
+										<table class="table table-bordered table-striped" id="dataTableCorrection" width="100%" cellspacing="0">
+											<thead>
+												<tr>
+													<th>N°</th>
+													<th>N° Questionnaire</th>
+													<th>N° Proposition</th>
+													<th>Contenu</th>
+													<th>Actions</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+									<!-- FIn du Tableau -->
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	<script src="{{ asset('js/view/questionnaire.js') }}"></script>
+{% endblock %}

@@ -42,8 +42,7 @@ class EvaluationType extends AbstractType
                 'attr' => [
                     'class' => 'form-control'
                 ],
-            ])
-        
+            ])        
             ->add(child: 'filiere', type: ChoiceType::class, options: [
                 'mapped' => false,
                 'label' => false,

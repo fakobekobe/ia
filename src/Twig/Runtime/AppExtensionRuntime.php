@@ -40,7 +40,7 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
           <div class="modal-footer justify-content-center">
             <button type="button" class="btn btn-secondary btn-sm" id="{$nomModal}" name="{$nomModal}">              
               <i class="typcn typcn-plus"></i>
-              {$nomBTN}
+              {$this->getNomClaire(nom: $nomBTN)}
             </button>
             <button type="button" class="btn btn-primary btn-sm" id="annuler{$nomModal}" data-dismiss="modal">
               <i class="typcn typcn-delete"></i> 
@@ -68,5 +68,10 @@ HTML;
   {
     $class = $this->security->getToken()->getUser()::class;
     return strtolower(string: (explode(separator: "\\",string: $class))[2]);
+  }
+
+  private function getNomClaire(string $nom) : string
+  {
+    return (explode(separator: "_",string: $nom))[0];
   }
 }

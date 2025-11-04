@@ -3,11 +3,13 @@
 namespace App\Repository;
 
 use App\Entity\DisciplineFiliere;
+use App\Entity\Filiere;
 use App\Entity\DisciplineFiliereProfesseur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\TraitementDisciplineFiliereProfesseur;
 use App\Trait\TraitementTrait;
+use App\Trait\TraitementTraitSelect;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 
@@ -16,7 +18,8 @@ use Symfony\Component\Form\FormInterface;
  */
 class DisciplineFiliereProfesseurRepository extends ServiceEntityRepository
 {
-    use TraitementTrait;    
+    use TraitementTrait;  
+    use TraitementTraitSelect;  
     public function __construct(private ManagerRegistry $registry)
     {
         parent::__construct($registry, DisciplineFiliereProfesseur::class);
@@ -48,28 +51,29 @@ class DisciplineFiliereProfesseurRepository extends ServiceEntityRepository
         return $this->getRepository()->findDisciplineByFiliere(id_filiere: $id_filiere);
     }
 
-    //    /**
-    //     * @return DisciplineFiliereProfesseur[] Returns an array of DisciplineFiliereProfesseur objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('d')
-    //            ->andWhere('d.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('d.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+    * findOptionsById permet de récupérer la liste des Filiere selon l'ID de la Professeur
+    * @var $id_filiere est l'ID de la FiliereAnneeScolaire à rechercher
+    * @return Filiere[] Un tableau de Filiere
+    */
 
-    //    public function findOneBySomeField($value): ?DisciplineFiliereProfesseur
-    //    {
-    //        return $this->createQueryBuilder('d')
-    //            ->andWhere('d.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function findOptionsById(int $id) : array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['f.id', "CONCAT(c.libelle, ' en ', n.libelle, ' option ', o.libelle) as libelle"])
+            ->leftJoin('x.disciplineFiliere', 'df')
+            ->leftJoin('df.filiere', 'fa')
+            ->leftJoin('fa.filiere', 'f')
+            ->leftJoin('f.cycle', 'c')
+            ->leftJoin('f.niveau', 'n')
+            ->leftJoin('f.options', 'o')
+            ->andWhere('x.professeur = :id')
+            ->setParameter( 'id',  $id)
+            ->orderBy(sort: 'f.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+    }
+
 }

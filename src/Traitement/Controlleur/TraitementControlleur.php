@@ -141,6 +141,81 @@ class TraitementControlleur
         return $retour;
     }
 
+    public function ajouter_questionnaire(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        mixed ...$donnees,
+    ): array {
+
+        $objet_questionnaire = $repository->new();
+        $form_questionnaire = $this->formFactory->create(type: $donnees['donnees'][0][0], data: $objet_questionnaire, options: [
+            'attr' => ['id' => $donnees['donnees'][0][1]], 
+        ]);
+
+        $objet_proposition = $repository->proposition();
+        $form_proposition = $this->formFactory->create(type: $donnees['donnees'][1][0], data: $objet_proposition, options: [
+            'attr' => ['id' => $donnees['donnees'][1][1], 'action' => $donnees['donnees'][1][2]], 
+        ]);
+
+        $objet_correction = $repository->correction();
+        $form_correction = $this->formFactory->create(type: $donnees['donnees'][2][0], data: $objet_correction, options: [
+            'attr' => ['id' => $donnees['donnees'][2][1], 'action' => $donnees['donnees'][2][2]], 
+        ]);
+
+        $form_questionnaire->handleRequest(request: $request);
+        $retour['form_questionnaire'] = $form_questionnaire;
+        $retour['form_proposition'] = $form_proposition;
+        $retour['form_correction'] = $form_correction;
+
+        $objet = null;
+
+        if ($form_questionnaire->isSubmitted()) {
+            $estValide = $form_questionnaire->isValid();            
+
+            //Gestion du cas du select lorsque la variable $donnees existe ----------------------  
+            if ($donnees['donnees'][3] ?? null) {
+                $erreur = Utilitaire::getErreur(form: $form_questionnaire);
+                // Gestion d'un seul select
+                if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][3]['libelle']] && $donnees['donnees'][3]['objet']) {
+                    $estValide = true;
+                    $objet = $donnees['donnees'][3]['objet'];
+                }
+            }       
+
+            // Initialisation du traitement
+            $repository->initialiserTraitement(em: $em, form: $form_questionnaire, repository: $repository);
+
+            // Appel et récupération des données de la méthode du traitement
+            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $objet);
+        } else {
+            $retour['reponse'] = null;
+        }
+
+        return $retour;
+    }
+
+    public function ajouter_contenu(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        string $typeForm,
+        mixed ...$donnees,
+    ): JsonResponse {
+        $objet = $repository->new();
+        $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
+            'attr' => ['id' => $donnees['donnees'][0]], 
+        ]);
+
+        $id = ($request->request->all())[$donnees['donnees'][1]];
+        //return new JsonResponse(['code' => 'SUCCES', 'data' => $id]);
+        $form->handleRequest(request: $request);
+        $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
+
+        // Appel et récupération des données de la méthode du traitement
+        return ($repository->getTraitement())->actionAjouter($id);
+    }
+
     public function index_inscription(
         Request $request,
         ServiceEntityRepository $repository,

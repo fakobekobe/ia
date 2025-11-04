@@ -94,28 +94,4 @@ class EvaluationRepository extends ServiceEntityRepository
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
 
-    //    /**
-    //     * @return DisciplineFiliereProfesseur[] Returns an array of DisciplineFiliereProfesseur objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('d')
-    //            ->andWhere('d.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('d.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?DisciplineFiliereProfesseur
-    //    {
-    //        return $this->createQueryBuilder('d')
-    //            ->andWhere('d.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
 }

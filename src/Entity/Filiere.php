@@ -67,4 +67,11 @@ class Filiere
 
         return $this;
     }
+
+    public function getDescription() : string
+    {
+        return $this->getCycle()->getLibelle() . ' en ' .
+                $this->getNiveau()->getLibelle() . ' option ' .
+                $this->getOptions()->getLibelle();
+    }
 }

@@ -1,8 +1,12 @@
 // ES VARIABLES GLOBALES --------------------------
-let texteBtn = '<i class="typcn typcn-plus"></i> Ajouter';
-let id_modifier = 0;
-let id_disabled = "";
-let dateEnre = "";
+let texteBtn = '<i class="typcn typcn-plus"></i> Ajouter',
+ id_modifier = 0,
+ id_disabled = "",
+ dateEnre = "",
+ id_source = {
+    proposition : 0,
+    correction : 0
+ };
 
 //--------------------------------------------------
 
@@ -386,6 +390,37 @@ let check_select = function (objet, id_nom_champ, p_label) {
         }
     });
 };
+
+// Fonction de ciblage d'onglet
+function cible_onglet(P_BTN, P_SOURCE, P_CIBLE, NOM_TABLEAU, P_PROPO = true) {
+    // Les variables globales
+    let table = $('#' + NOM_TABLEAU);
+
+    table.on('click', '.' + P_BTN + 'Btn', function (e) {
+        e.preventDefault();
+
+        if(P_PROPO)
+        {
+            id_source.proposition = this.dataset.id;
+        } else{
+            id_source.correction = this.dataset.id;
+        }
+        
+        let source_tab = $('#' + P_SOURCE + '-tab'),
+            cible_tab = $('#' + P_CIBLE + '-tab'),
+            source = $('#' + P_SOURCE),
+            cible = $('#' + P_CIBLE); 
+
+        source_tab.removeClass('active');
+        source_tab.attr('aria-selected', 'false');
+        source.removeClass('show active');
+
+        cible_tab.addClass('active');
+        cible_tab.attr('aria-selected', 'true');
+        cible.addClass('show active');
+
+    });
+}
 
 //---------------------------------------------------
 
