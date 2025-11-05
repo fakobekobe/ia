@@ -48,7 +48,6 @@ final class QuestionnaireController extends AbstractController
             donnees: [
                 [self::TYPEFORM, 'questionnaire_type'], 
                 [PropositionType::class, 'proposition_type', '/proposition'], 
-                [CorrectionType::class, 'correction_type', '/correction'],
                 $filiere
             ]                   
         );
@@ -60,7 +59,6 @@ final class QuestionnaireController extends AbstractController
             return $this->render(view: 'questionnaire/index.html.twig', parameters: [
             'form_questionnaire' => $contenu['form_questionnaire']->createView(),
             'form_proposition' => $contenu['form_proposition']->createView(),
-            'form_correction' => $contenu['form_correction']->createView(),
             ]);
         }
         

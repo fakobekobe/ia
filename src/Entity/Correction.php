@@ -4,8 +4,10 @@ namespace App\Entity;
 
 use App\Repository\CorrectionRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: CorrectionRepository::class)]
+#[UniqueEntity(fields: 'proposition')]
 class Correction
 {
     #[ORM\Id]
@@ -14,12 +16,8 @@ class Correction
     private ?int $id = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, unique: true, onDelete: 'CASCADE')]
     private ?Proposition $proposition = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $contenu = null;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -33,18 +31,6 @@ class Correction
     public function setProposition(?Proposition $proposition): static
     {
         $this->proposition = $proposition;
-
-        return $this;
-    }
-
-    public function getContenu(): ?string
-    {
-        return $this->contenu;
-    }
-
-    public function setContenu(?string $contenu): static
-    {
-        $this->contenu = $contenu;
 
         return $this;
     }

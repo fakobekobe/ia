@@ -42,7 +42,7 @@ class TraitementProposition extends TraitementAbstrait
             $nom = $questionnaire . ' => ' . $contenu;
             $i++;
             $v = ($i != $nb) ? '!x!':'';
-            $tab .=  $i . $separateur . 
+            $tab .=  $data->getId() . $separateur . 
             $questionnaire . $separateur . 
             $contenu . $separateur . 
             $this->lien_a(id: $data->getId(), nom: $nom) . $v;
@@ -73,11 +73,30 @@ class TraitementProposition extends TraitementAbstrait
         ]);
     }
 
-        protected function lien_a(int $id, string $nom): string
+    public function actionModifier(mixed ...$donnees) : JsonResponse
+    {        
+        if($this->form->isSubmitted()) 
+        {    
+            $data = $this->form->getData();   
+
+            if($data->getContenu())
+            {
+                return $this->actionModifierSucces(objet: $donnees);                               
+
+            }  else{
+                return $this->actionModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
+            }    
+        }else{
+            return $this->actionModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
+        }
+    }
+
+    protected function lien_a(int $id, string $nom): string
     {
         return <<<HTML
     <div class="d-sm-inline-flex">
         <a href="#" class="text-white mr-1 text-success editBtn h1" title="Modifier" data-id="$id" data-toggle="modal" data-target="#ajouter_propositionBackdrop"><i class="typcn typcn-edit"></i></a>
+        <a href="#" class="text-white text-secondary addCorrectionBtn h1" title="Ajouter une correction" data-id="$id"><i class="typcn typcn-plus"></i></a>
         <a href="#" class="text-white text-danger deleteBtn h1" title="Supprimer" data-id="$id" data-nom="$nom"><i class="typcn typcn-trash"></i></a>
     </div>
 HTML;

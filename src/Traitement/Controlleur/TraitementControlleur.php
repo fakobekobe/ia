@@ -158,15 +158,9 @@ class TraitementControlleur
             'attr' => ['id' => $donnees['donnees'][1][1], 'action' => $donnees['donnees'][1][2]], 
         ]);
 
-        $objet_correction = $repository->correction();
-        $form_correction = $this->formFactory->create(type: $donnees['donnees'][2][0], data: $objet_correction, options: [
-            'attr' => ['id' => $donnees['donnees'][2][1], 'action' => $donnees['donnees'][2][2]], 
-        ]);
-
         $form_questionnaire->handleRequest(request: $request);
         $retour['form_questionnaire'] = $form_questionnaire;
         $retour['form_proposition'] = $form_proposition;
-        $retour['form_correction'] = $form_correction;
 
         $objet = null;
 
@@ -174,12 +168,12 @@ class TraitementControlleur
             $estValide = $form_questionnaire->isValid();            
 
             //Gestion du cas du select lorsque la variable $donnees existe ----------------------  
-            if ($donnees['donnees'][3] ?? null) {
+            if ($donnees['donnees'][2] ?? null) {
                 $erreur = Utilitaire::getErreur(form: $form_questionnaire);
                 // Gestion d'un seul select
-                if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][3]['libelle']] && $donnees['donnees'][3]['objet']) {
+                if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
                     $estValide = true;
-                    $objet = $donnees['donnees'][3]['objet'];
+                    $objet = $donnees['donnees'][2]['objet'];
                 }
             }       
 
@@ -208,7 +202,6 @@ class TraitementControlleur
         ]);
 
         $id = ($request->request->all())[$donnees['donnees'][1]];
-        //return new JsonResponse(['code' => 'SUCCES', 'data' => $id]);
         $form->handleRequest(request: $request);
         $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
 
@@ -216,6 +209,19 @@ class TraitementControlleur
         return ($repository->getTraitement())->actionAjouter($id);
     }
 
+    public function ajouter_correction(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        mixed ...$donnees,
+    ): JsonResponse {
+
+        $id = ($request->request->all())['id'];
+        $repository->initialiserTraitement(em: $em, repository: $repository);
+
+        // Appel et récupération des données de la méthode du traitement
+        return ($repository->getTraitement())->actionAjouter($id);
+    }
     public function index_inscription(
         Request $request,
         ServiceEntityRepository $repository,

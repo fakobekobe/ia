@@ -32,6 +32,7 @@ class TraitementQuestionnaire extends TraitementAbstrait
         $objet['filiere'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Filiere', index: $id_filiere) : "<option value=\"\">--- Filière ---</option>";
 
         $objet['typequestionnaire'] = ($donnees[0])->getTypequestionnaire()->getId();
+        $objet['question'] = ($donnees[0])->getQuestion();
         
         return $objet;
     }
@@ -48,16 +49,18 @@ class TraitementQuestionnaire extends TraitementAbstrait
             $professeur = ucfirst(string: htmlspecialchars(string: $data->getProfesseur()->getNomComplet()));
             $filiere = ucfirst(string: htmlspecialchars(string: $data->getFiliere()->getDescription()));
             $type = htmlspecialchars(string: $data->getTypequestionnaire()->getType());
+            $question = nl2br(string: htmlspecialchars(string: $data->getQuestion()));
             $date = $data->getDateAffichage();
             
             $nom = $professeur . ' => ' . $filiere . ' => ' . $type;
 
             $i++;
             $v = ($i != $nb) ? '!x!':'';
-            $tab .=  $i . $separateur . 
+            $tab .=  $data->getId() . $separateur . 
             $professeur . $separateur . 
             $filiere . $separateur . 
             $type . $separateur . 
+            $question . $separateur .            
             $date . $separateur .            
             $this->lien_a(id: $data->getId(), nom: $nom) . $v;
         }
@@ -76,7 +79,7 @@ class TraitementQuestionnaire extends TraitementAbstrait
         ]);
     }
 
-     protected function lien_a(int $id, string $nom): string
+    protected function lien_a(int $id, string $nom): string
     {
         return <<<HTML
     <div class="d-sm-inline-flex">

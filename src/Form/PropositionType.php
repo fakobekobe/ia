@@ -3,10 +3,8 @@
 namespace App\Form;
 
 use App\Entity\Proposition;
-use App\Entity\Questionnaire;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -15,13 +13,13 @@ class PropositionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add(child: 'contenu', type:TextType::class, options: [
-                'trim' => true,
+            ->add(child: 'contenu', type: TextareaType::class, options: [
                 'label' => false,
+                'trim' => true,
                 'attr' => [
-                    'placeholder' => 'Votre proposition',
                     'autocomplete' => 'off',
-                ]
+                    'placeholder' => 'Votre proposition'
+                ],
             ])
         ;
     }

@@ -5,10 +5,8 @@ namespace App\Entity;
 use App\Repository\QuestionnaireRepository;
 use Doctrine\ORM\Mapping as ORM;
 use \DateTime;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: QuestionnaireRepository::class)]
-#[UniqueEntity(fields: ['professeur', 'filiere', 'typequestionnaire'], errorPath: 'typequestionnaire', message: "Ce type de questionnaire existe déjà pour ce professeur et pour cette filière.")]
 #[ORM\HasLifecycleCallbacks]
 class Questionnaire
 {
@@ -31,6 +29,9 @@ class Questionnaire
 
     #[ORM\Column]
     private ?DateTime $date = null;
+
+    #[ORM\Column(length: 500)]
+    private ?string $question = null;
 
     public function getId(): ?int
     {
@@ -73,6 +74,18 @@ class Questionnaire
         return $this;
     }
 
+    public function getQuestion(): ?string
+    {
+        return $this->question;
+    }
+
+    public function setQuestion(?string $question): static
+    {
+        $this->question = $question;
+
+        return $this;
+    }
+
     public function getDate(): ?DateTime
     {
         return $this->date;
@@ -102,4 +115,5 @@ class Questionnaire
             $this->setDate(date: new DateTime());
         }
     }
+    
 }

@@ -8,6 +8,94 @@ const P_URL = 'questionnaire',
     LABEL_SELECT = ['professeur', 'typequestionnaire'];
 let texteTitre = 'Ajouter une question'; 
 
+// Les variables locales de proposition
+const PRO_URL = 'proposition',
+    NOM_FORM_PRO = PRO_URL + '_',
+    PRO_FORMULAIRE = PRO_URL + '_type',
+    PRO_BTN = 'ajouter_proposition',
+    PRO_TABLEAU = 'dataTableProposition';
+
+// Les variables locales de correction
+const PCO_URL = 'correction',
+    PCO_TABLEAU = 'dataTableCorrection';
+
+// Redéfinition de méthode ------------------------------
+function action_supprimer_q(URL, NOM_TABLEAU, execution_action_liste) {
+    // Les variables globales
+    let table = $('#' + NOM_TABLEAU);
+    const URL_LISTE = URL;
+
+    table.on('click', '.deleteBtn', function (e) {
+        e.preventDefault();
+        Swal.fire({
+            title: "Voulez-vous supprimer cette ligne ?",
+            text: this.dataset.nom,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Oui, j\'en suis sûre !",
+            cancelButtonText: "Annuler",
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                let URL_FETCH = "/" + URL + "/supprimer/" + this.dataset.id;
+                let data = new FormData();
+                data.append('id', this.dataset.id);
+
+                fetch(URL_FETCH, {
+                    method: 'POST',
+                    body: data
+                })
+                    .then(reponse => reponse.json())
+                    .then(json => traitementJson(json));
+            }
+        });
+    });
+
+    const traitementJson = function (data) {
+        switch (data.code) {
+            case 'SUCCES':
+                traitement_succes(data.message);
+                break;
+
+            case 'ECHEC':
+                traitement_echec(data.message);
+                break;
+        }
+    };
+
+    const traitement_succes = function (message) {
+        Swal.fire({
+            title: "Supression !",
+            text: message,
+            icon: "success",
+            timer: 1500
+        });
+
+        execution_action_liste();
+
+    };
+
+    const traitement_echec = function (message) {
+        Swal.fire({
+            title: "Supression !",
+            text: message,
+            icon: "danger",
+            timer: 1500
+        });
+    };
+}
+
+//------------------------------------------------------
+
+const function_action_liste_questionnaire = function()
+{
+    action_liste(P_URL, P_TABLEAU);
+    action_liste(PRO_URL, PRO_TABLEAU);
+    action_liste(PCO_URL, PCO_TABLEAU);
+}
+
 // Exécution de la fonction de l'action ajouter
 action_ajouter(NOM_FORM, P_URL, P_FORMULAIRE, P_TABLEAU);
 
@@ -15,7 +103,7 @@ action_ajouter(NOM_FORM, P_URL, P_FORMULAIRE, P_TABLEAU);
 action_liste(P_URL, P_TABLEAU);
 
 // Exécution de la fonction de l'action supprimer
-action_supprimer(P_URL, P_TABLEAU);
+action_supprimer_q(P_URL, P_TABLEAU, function_action_liste_questionnaire);
 
 // Exécution de la fonction de l'action check
 action_check(P_URL, NOM_FORM, "Modifier une question", check_select, LABEL_SELECT, P_TABLEAU); 
@@ -32,15 +120,9 @@ cible_onglet('add', P_URL, 'proposition', P_TABLEAU);
 
 //-------------------------------
 // Gestion du volet Proposition
-// Les variables locales
-const PRO_URL = 'proposition',
-    NOM_FORM_PRO = PRO_URL + '_',
-    PRO_FORMULAIRE = PRO_URL + '_type',
-    PRO_BTN = 'ajouter_proposition',
-    PRO_TABLEAU = 'dataTableProposition';
 
 // Redéfinition des méthodes
-function action_ajouter2(
+function action_ajouter_proposition(
     PREFIX_CHAMP,
     PREFIX_URL,
     NOM_FORMULAIRE = 'form_type',
@@ -66,17 +148,17 @@ function action_ajouter2(
 
         let data = new FormData(form[0]);
         SOURCE_ID = SOURCE_VERIFIE ? id_source.proposition : id_source.correction;
-        if(!SOURCE_ID)
+        
+        data.append('id', SOURCE_ID);
+
+        if (id_modifier) {
+            URL = PREFIX_URL_U + id_modifier;
+        }else if(!SOURCE_ID)
         {
             // Annulation du chargement
             imageChargement(loader, 'none');
             traitement_exception('Veuillez sélectionner un questionnaire.');
             return 0;
-        }
-        data.append('id', SOURCE_ID);
-
-        if (id_modifier) {
-            URL = PREFIX_URL_U + id_modifier;
         }
 
         fetch(URL, {
@@ -101,8 +183,6 @@ function action_ajouter2(
                 break;
 
             case 'ECHEC':
-                console.log(data.erreurs);
-                return ;
                 traitement_echec(data.erreurs);
                 break;
 
@@ -187,9 +267,97 @@ function action_ajouter2(
     };
 }
 
-// Exécution des méthode d'actions
+const function_action_liste_proposition = function()
+{
+    action_liste(PRO_URL, PRO_TABLEAU);
+    action_liste(PCO_URL, PCO_TABLEAU);
+}
 
-action_ajouter2(NOM_FORM_PRO, PRO_URL, PRO_FORMULAIRE, PRO_TABLEAU, PRO_BTN);
+// Exécution des méthode d'actions
+action_ajouter_proposition(NOM_FORM_PRO, PRO_URL, PRO_FORMULAIRE, PRO_TABLEAU, PRO_BTN);
 action_liste(PRO_URL, PRO_TABLEAU);
-action_supprimer(PRO_URL, PRO_TABLEAU);
+action_supprimer_q(PRO_URL, PRO_TABLEAU, function_action_liste_proposition);
 action_check(PRO_URL, NOM_FORM_PRO, "Modifier une proposition", null, null, PRO_TABLEAU); 
+cible_onglet('addCorrection', PRO_URL, 'correction', PRO_TABLEAU, false);
+
+//----------------------------------
+// Gestion du volet Correction
+
+// Redéfinition des méthodes
+function action_ajouter_correction(
+    PREFIX_URL,
+    NOM_TABLEAU,
+    TABLEAU_LISTE,
+    SOURCE_VERIFIE = true,
+) {
+    // Les variables globales
+    const URL_LISTE = PREFIX_URL,
+            URL = '/' + PREFIX_URL;
+    let loader = $('#bloc-loader'),
+        table = $('#' + NOM_TABLEAU),
+        SOURCE_ID = 0;
+
+    table.on('click', '.addCorrectionBtn', function (e) {
+        e.preventDefault();
+        // Affichage du chargement
+        imageChargement(loader, 'flex');
+
+        let data = new FormData();
+        SOURCE_ID = SOURCE_VERIFIE ? id_source.proposition : id_source.correction;
+        
+        data.append('id', SOURCE_ID);
+
+        fetch(URL, {
+            method: 'POST',
+            body: data,
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json));
+    });
+
+    // Fonction de gestion du traitement du retour des données json du fetch
+    function traitementJson(data) {
+        // Annulation du chargement
+        imageChargement(loader, 'none');
+
+        // On supprime toutes les erreurs
+        suppressionErreurs();
+
+        switch (data.code) {
+            case 'SUCCES':
+                traitement_succes();
+                break;
+
+            case 'ECHEC':
+                traitement_echec(data.erreur);
+                break;
+        }
+    };
+
+    const traitement_succes = function () {
+
+        Swal.fire({
+            title: 'Enregistrement !',
+            text: 'Votre enregistrement a été effectué avec succès.',
+            icon: "success",
+            timer: 1500
+        });
+
+        // On charge les nouvelles données avec la fonction de l'action liste
+        action_liste(URL_LISTE, TABLEAU_LISTE);
+
+    };
+
+    const traitement_echec = function (erreur) {
+        Swal.fire({
+            title: "Erreur",
+            text: erreur,
+            icon: "error",
+            timer: 5000
+        });
+    };
+}
+
+action_ajouter_correction(PCO_URL, PRO_TABLEAU, PCO_TABLEAU, false);
+action_liste(PCO_URL, PCO_TABLEAU);
+action_supprimer(PCO_URL, PCO_TABLEAU);
