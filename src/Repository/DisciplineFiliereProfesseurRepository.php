@@ -76,4 +76,18 @@ class DisciplineFiliereProfesseurRepository extends ServiceEntityRepository
 
     }
 
+    public function getIDProfesseur(int $id_discipline_filiere) : int
+    {
+        $tableau = $this->createQueryBuilder(alias: 'x')
+            ->select('p.id')
+            ->leftJoin('x.professeur', 'p')
+            ->andWhere('x.disciplineFiliere = :id')
+            ->setParameter( 'id',  $id_discipline_filiere)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+
+        return $tableau ? $tableau['id'] : 0;
+    }
+
 }

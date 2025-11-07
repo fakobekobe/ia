@@ -8,11 +8,13 @@ use App\Entity\Correction;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\Filiere;
-use App\Entity\FiliereAnneeCourante;
 use App\Traitement\Model\TraitementQuestionnaire;
 use App\Trait\TraitementTrait;
+use App\Trait\TraitementTraitSelect;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\Query\Parameter;
 
 /**
  * @extends ServiceEntityRepository<Questionnaire>
@@ -20,6 +22,8 @@ use Symfony\Component\Form\FormInterface;
 class QuestionnaireRepository extends ServiceEntityRepository
 {
     use TraitementTrait;
+    use TraitementTraitSelect;
+
     public function __construct(private ManagerRegistry $registry)
     {
         parent::__construct($registry, Questionnaire::class);
@@ -61,5 +65,35 @@ class QuestionnaireRepository extends ServiceEntityRepository
     {
         $this->setRepository(repository: new DisciplineFiliereProfesseurRepository(registry: $this->registry));
         return $this->getRepository()->findOptionsById(id: $id_professeur);
+    }
+
+    protected function getIDFiliere(int $id_discipline_filiere) : int
+    {
+        $this->setRepository(repository: new DisciplineFiliereRepository(registry: $this->registry));
+        return $this->getRepository()->getIDFiliere(id_discipline_filiere: $id_discipline_filiere);
+    }
+
+    protected function getIDProfesseur(int $id_discipline_filiere) : int
+    {
+        $this->setRepository(repository: new DisciplineFiliereProfesseurRepository(registry: $this->registry));
+        return $this->getRepository()->getIDProfesseur(id_discipline_filiere: $id_discipline_filiere);
+    }
+
+    public function findOptionsById(int $id) : array
+    {
+        $id_filiere = $this->getIDFiliere(id_discipline_filiere: $id);
+        $id_professeur = $this->getIDProfesseur(id_discipline_filiere: $id);
+
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['x.id', 'x.question as libelle'])
+            ->andWhere('x.filiere = :id_filiere AND x.professeur = :id_professeur')
+            ->setParameters(parameters: new ArrayCollection(elements: [
+                new Parameter(name: 'id_filiere', value: $id_filiere),
+                new Parameter(name: 'id_professeur', value: $id_professeur)
+            ]))
+            ->orderBy(sort: 'x.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
     }
 }

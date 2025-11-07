@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\QuestionEvaluation;
+use App\Entity\Evaluation;
+use App\Entity\Questionnaire;
+use App\Entity\Ordre;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\AnneeAcademique;
+use App\Entity\Classe;
+use App\Entity\DisciplineFiliere;
+use App\Entity\FiliereAnneeCourante;
+use App\Entity\PeriodeAcademique;
+use App\Traitement\Model\TraitementQuestionEvaluation;
+use App\Trait\TraitementTrait;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Form\FormInterface;
+
+/**
+ * @extends ServiceEntityRepository<QuestionEvaluation>
+ */
+class QuestionEvaluationRepository extends ServiceEntityRepository
+{
+    use TraitementTrait;
+    public function __construct(private ManagerRegistry $registry)
+    {
+        parent::__construct($registry, QuestionEvaluation::class);
+    }
+
+    public function new() : QuestionEvaluation
+    {
+        return new QuestionEvaluation;
+    }
+
+    public function initialiserTraitement(
+        ?EntityManagerInterface $em = null, 
+        ?FormInterface $form = null, 
+        ?ServiceEntityRepository $repository = null): void
+    {
+        $objet = new TraitementQuestionEvaluation(em: $em, form: $form, repository: $repository); 
+        $this->setTraitement(traitement: $objet);
+    }
+
+    public function findSelect(int $id) : DisciplineFiliere
+    {
+        $this->setRepository(repository: new DisciplineFiliereRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function getListeDisciplines(int $id_filiere) : array
+    {
+        $this->setRepository(repository: new DisciplineFiliereRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id_filiere);
+    }
+
+    public function getListePeriodes(int $id_cycle) : array
+    {
+        $this->setRepository(repository: new PeriodeAcademiqueRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id_cycle);
+    }
+
+    public function getListeFilieres(int $id_cycle) : array
+    {
+        $this->setRepository(repository: new FiliereAnneeCouranteRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id_cycle);
+    }
+
+    public function getListeClasses(int $id_filiere) : array
+    {
+        $this->setRepository(repository: new ClasseRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id_filiere);
+    }
+
+    public function getListeEvaluations(array $id) : array
+    {
+        $this->setRepository(repository: new EvaluationRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id);
+    }
+
+    public function getListeQuestionnaires(int $id) : array
+    {
+        $this->setRepository(repository: new QuestionnaireRepository(registry: $this->registry));
+        return $this->getRepository()->findOptionsById(id: $id);
+    }
+
+    public function findSelectPeriodeAcademique(int $id) : PeriodeAcademique
+    {
+        $this->setRepository(repository: new PeriodeAcademiqueRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+    
+    public function findSelectClasse(int $id) : Classe
+    {
+        $this->setRepository(repository: new ClasseRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+    
+    public function findSelectFiliere(int $id) : FiliereAnneeCourante
+    {
+        $this->setRepository(repository: new FiliereAnneeCouranteRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+    public function findAnneeAcademique() : AnneeAcademique
+    {   
+        $id = 1; // Récupérer l'id de l'année courante et le remplacer
+        $this->setRepository(repository: new AnneeAcademiqueRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function findEvaluation(int $id) : ?Evaluation
+    {   
+        $this->setRepository(repository: new EvaluationRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function findQuestionnaire(int $id) : ?Questionnaire
+    {   
+        $this->setRepository(repository: new QuestionnaireRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function findOrdre(int $id) : ?Ordre
+    {   
+        $this->setRepository(repository: new OrdreRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function existeEvaluationOrdre(int $id_evaluation, int $id_ordre) : bool
+    {
+        return $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'ordre' => $id_ordre]) ? true : false;
+    }
+
+    public function existeEvaluationQuestionnaire(int $id_evaluation, int $id_questionnaire) : bool
+    {
+        return $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'questionnaire' => $id_questionnaire]) ? true : false;
+    }
+}

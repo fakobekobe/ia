@@ -51,14 +51,6 @@ class EvaluationType extends AbstractType
                     'class' => 'form-control'
                 ],
             ])
-            ->add(child: 'discipline', type: ChoiceType::class, options: [
-                'label' => false,
-                'mapped' => false,
-                'placeholder' => '--- Discipline ---',
-                'attr' => [
-                    'class' => 'form-control'
-                ],
-            ])
             ->add('classe', ChoiceType::class, [
                 'label' => false,
                 'mapped' => false,
@@ -67,6 +59,14 @@ class EvaluationType extends AbstractType
                     'class' => 'form-control'
                 ],                
             ])
+            ->add(child: 'discipline', type: ChoiceType::class, options: [
+                'label' => false,
+                'mapped' => false,
+                'placeholder' => '--- Discipline ---',
+                'attr' => [
+                    'class' => 'form-control'
+                ],
+            ])            
             ->add('typeevaluation', EntityType::class, [
                 'class' => TypeEvaluation::class,
                 'choice_label' => 'type',
@@ -80,7 +80,7 @@ class EvaluationType extends AbstractType
                 ],
             ])
             ->add(child: 'duree', type: IntegerType::class, options: [
-                'label' => 'Durée en heure',
+                'label' => 'Durée en minute',
                 'required' => false,
                 'attr' => [
                     'min' => 1

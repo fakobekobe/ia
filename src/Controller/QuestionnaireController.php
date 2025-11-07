@@ -114,6 +114,18 @@ final class QuestionnaireController extends AbstractController
         );
     }
 
+    #[Route(path: "/select", name: self::PREFIX_NAME . "_select", methods: ["POST"])]
+    public function select(Request $request): Response
+    {
+        /**
+         * Cette méthode du controller permet la sélection des options d'un select
+         */
+        return $this->controlleur->select(
+            request: $request,
+            objetRepo: $this->repository
+        );
+    }
+
     /**
      * Fonction Interne permettant la création du tableau de gestion du select
      */

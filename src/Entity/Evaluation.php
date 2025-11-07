@@ -159,4 +159,9 @@ class Evaluation
 
         return $this;
     }
+
+    public function getDescription(): string
+    {
+        return $this->getDateAffichage() . ' - Durée : ' . $this->getDuree() . ' minutes - Barème : /' . $this->getBareme();
+    }
 }

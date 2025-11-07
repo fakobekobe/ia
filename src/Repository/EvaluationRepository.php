@@ -12,15 +12,19 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Model\TraitementEvaluation;
 use App\Trait\TraitementTrait;
+use App\Trait\TraitementTraitSelect;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\Query\Parameter;
 
 /**
  * @extends ServiceEntityRepository<Evaluation>
  */
 class EvaluationRepository extends ServiceEntityRepository
 {
-    use TraitementTrait;    
+    use TraitementTrait;
+    use TraitementTraitSelect;    
     public function __construct(private ManagerRegistry $registry)
     {
         parent::__construct($registry, Evaluation::class);
@@ -92,6 +96,26 @@ class EvaluationRepository extends ServiceEntityRepository
         $id = 1; // Récupérer l'id de l'année courante et le remplacer
         $this->setRepository(repository: new AnneeAcademiqueRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function findOptionsById(array $id) : array
+    {
+        $anneeCourante = $this->findAnneeAcademique();
+
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['x.id', "CONCAT(DATE_FORMAT(x.date, '%d/%m/%Y'), ' - Durée : ', x.duree, ' minutes - Barème : /', x.bareme) as libelle"])
+            ->andWhere('x.typeevaluation = :id_typeevaluation AND x.disciplinefiliere = :id_disciplinefiliere AND x.periodeacademique = :id_periodeacademique AND x.classe = :id_classe AND x.anneeacademique = :id_anneecourante')
+            ->setParameters(parameters: new ArrayCollection(elements: [
+                new Parameter(name: 'id_typeevaluation', value: $id[0]),
+                new Parameter(name: 'id_disciplinefiliere', value: $id[1]),
+                new Parameter(name: 'id_periodeacademique', value: $id[2]),
+                new Parameter(name: 'id_classe', value: $id[3]),
+                new Parameter(name: 'id_anneecourante', value: $anneeCourante),
+            ]))
+            ->orderBy(sort: 'x.date', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
     }
 
 }

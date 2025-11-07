@@ -40,13 +40,15 @@ class DisciplineFiliereProfesseurType extends AbstractType
                 'attr' => [
                     'class' => 'form-control'
                 ],
+                'constraints' => [
+                    new NotBlank, 
+                ],
             ])
             ->add(child: 'professeur', type: EntityType::class, options: [
                 'class' => Professeur::class,
                 'choice_label' => function (Professeur $prof) : string
                 {
                     return $prof->getNomComplet();
-
                 },
                 'label' => false,
                 'placeholder' => '--- Professeur ---',

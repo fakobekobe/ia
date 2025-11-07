@@ -41,6 +41,9 @@ class QuestionnaireType extends AbstractType
                 'attr' => [
                     'class' => 'form-control'
                 ],
+                'constraints' => [
+                    new NotBlank, 
+                ],
             ])
             ->add('typequestionnaire', EntityType::class, [
                 'class' => TypeQuestionnaire::class,
@@ -60,6 +63,9 @@ class QuestionnaireType extends AbstractType
                 'attr' => [
                     'autocomplete' => false,
                     'placeholder' => 'Votre question'
+                ],
+                'constraints' => [
+                    new NotBlank,
                 ],
             ])
         ;

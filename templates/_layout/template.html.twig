@@ -70,9 +70,7 @@
                         {% if (app.user|nom_classe == 'superviseur') %}
                           <li class="nav-item"> <a class="nav-link" href="{{ path('app_inscription') }}">Inscription</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{{ path('app_questionnaire') }}">Questionnaire</a></li>
-                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Proposition</a></li>
-                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Correction</a></li>
-                          <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Question d'une évaluation</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{{ path('app_question_evaluation') }}">Question d'une évaluation</a></li>
                         {% elseif (app.user|nom_classe == 'eleve') %}
                           <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Evaluation</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{# path('app_eleve') #}">Cours</a></li>

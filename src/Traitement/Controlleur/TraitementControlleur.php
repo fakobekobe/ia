@@ -150,12 +150,12 @@ class TraitementControlleur
 
         $objet_questionnaire = $repository->new();
         $form_questionnaire = $this->formFactory->create(type: $donnees['donnees'][0][0], data: $objet_questionnaire, options: [
-            'attr' => ['id' => $donnees['donnees'][0][1]], 
+            'attr' => ['id' => $donnees['donnees'][0][1]],
         ]);
 
         $objet_proposition = $repository->proposition();
         $form_proposition = $this->formFactory->create(type: $donnees['donnees'][1][0], data: $objet_proposition, options: [
-            'attr' => ['id' => $donnees['donnees'][1][1], 'action' => $donnees['donnees'][1][2]], 
+            'attr' => ['id' => $donnees['donnees'][1][1], 'action' => $donnees['donnees'][1][2]],
         ]);
 
         $form_questionnaire->handleRequest(request: $request);
@@ -165,7 +165,7 @@ class TraitementControlleur
         $objet = null;
 
         if ($form_questionnaire->isSubmitted()) {
-            $estValide = $form_questionnaire->isValid();            
+            $estValide = $form_questionnaire->isValid();
 
             //Gestion du cas du select lorsque la variable $donnees existe ----------------------  
             if ($donnees['donnees'][2] ?? null) {
@@ -175,7 +175,7 @@ class TraitementControlleur
                     $estValide = true;
                     $objet = $donnees['donnees'][2]['objet'];
                 }
-            }       
+            }
 
             // Initialisation du traitement
             $repository->initialiserTraitement(em: $em, form: $form_questionnaire, repository: $repository);
@@ -198,7 +198,7 @@ class TraitementControlleur
     ): JsonResponse {
         $objet = $repository->new();
         $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
-            'attr' => ['id' => $donnees['donnees'][0]], 
+            'attr' => ['id' => $donnees['donnees'][0]],
         ]);
 
         $id = ($request->request->all())[$donnees['donnees'][1]];
@@ -323,6 +323,49 @@ class TraitementControlleur
                 'code' => $code,
                 'data' => $data,
             ]);
+        } else {
+            $retour['reponse'] = null;
+        }
+
+        return $retour;
+    }
+
+    public function ajouter_questionnaire_evaluation(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        string $typeForm,
+        mixed ...$donnees,
+    ): array {
+        $objet = $repository->new();
+        $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
+            'attr' => ['id' => $donnees['donnees'][0]],
+        ]);
+
+        $form->handleRequest(request: $request);
+        $retour['form'] = $form;
+
+        if ($form->isSubmitted()) {
+            $objet = null;
+            $estValide = false;
+
+            $data = $request->request->all()['question_evaluation'];
+            $evaluation = $data['evaluation'] ?? null;
+            $questionnaire = $data['questionnaire'] ?? null;
+            $ordre = $data['ordre'] ?? null;
+
+            if ($evaluation and $questionnaire and $ordre) {
+                $objet['evaluation'] = $evaluation;
+                $objet['questionnaire'] = $questionnaire;
+                $objet['ordre'] = $ordre;
+                $estValide = true;
+            }
+
+            // Initialisation du traitement
+            $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
+
+            // Appel et récupération des données de la méthode du traitement
+            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $objet);
         } else {
             $retour['reponse'] = null;
         }
@@ -503,6 +546,46 @@ class TraitementControlleur
         return ($repository->getTraitement())->actionModifier($estValide, $donnees);
     }
 
+    public function modifier_questionnaire_evaluation(
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        Request $request,
+        int $id,
+        string $formType,
+        string $nomFormulaire = "form_type",
+        mixed $mixe = null,
+        ?string $propriete = null,
+        ?UserPasswordHasherInterface $userPasswordHasher = null
+    ): Response {
+        $objet = $objetRepo->findOneBy(criteria: ['id' => $id]);
+        $form = $this->formFactory->create(type: $formType, data: $objet, options: [
+            'attr' => ['id' => $nomFormulaire]
+        ]);
+
+        $form->handleRequest(request: $request);
+        $estValide = false;
+
+        $data = $request->request->all()['question_evaluation'];
+        $evaluation = $data['evaluation'] ?? null;
+        $questionnaire = $data['questionnaire'] ?? null;
+        $ordre = $data['ordre'] ?? null;
+
+        if ($evaluation and $questionnaire and $ordre) {
+            $objet['evaluation'] = $evaluation;
+            $objet['questionnaire'] = $questionnaire;
+            $objet['ordre'] = $ordre;
+            $estValide = true;
+        }
+
+        //--------------------------------------------------------------------------------
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(form: $form, em: $em);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->actionModifier($estValide, $ordre);
+    }
+
     /**
      * supprimer est une méthode qui permet la suppression d'un objet
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
@@ -540,5 +623,34 @@ class TraitementControlleur
         // Ensuite on appelle la méthode appropriée pour traiter l'action
 
         return $objetRepo->actionSelect(label: $label, mixe: $id);
+    }
+
+    public function select_evaluation(Request $request, ServiceEntityRepository $objetRepo): Response
+    {
+        // On récupère les paramètres du formulaire envoyé depuis le js
+        $id_typeevaluation = $request->request->get(key: 'id_typeevaluation');
+        $id_discipline_filiere = $request->request->get(key: 'id_discipline_filiere');
+        $id_periode_academique = $request->request->get(key: 'id_periode_academique');
+        $id_classe = $request->request->get(key: 'id_classe');
+
+        $id_typeevaluation = $id_typeevaluation ?: 0;
+        $id_discipline_filiere = $id_discipline_filiere ?: 0;
+        $id_periode_academique = $id_periode_academique ?: 0;
+        $id_classe = $id_classe ?: 0;
+
+        $label = $request->request->get(key: 'label');
+
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(repository: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+
+        return $objetRepo->actionSelect(label: $label, mixe: [
+            $id_typeevaluation,
+            $id_discipline_filiere,
+            $id_periode_academique,
+            $id_classe,
+        ]);
     }
 }

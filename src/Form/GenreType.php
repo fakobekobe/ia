@@ -7,7 +7,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-
+use Symfony\Component\Validator\Constraints\NotBlank;
 class GenreType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -20,6 +20,9 @@ class GenreType extends AbstractType
                     'placeholder' => 'Libelle',
                     'autocomplete' => 'off',
                 ],
+                'constraints' => [
+                    new NotBlank, 
+                ],
             ])
             ->add(child: 'abreviation', type: TextType::class, options: [
                 'label' => false,
@@ -27,6 +30,9 @@ class GenreType extends AbstractType
                 'attr' => [
                     'placeholder' => 'Abreviation',
                     'autocomplete' => 'off',
+                ],
+                'constraints' => [
+                    new NotBlank,
                 ],
             ])
         ;

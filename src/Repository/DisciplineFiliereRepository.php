@@ -55,8 +55,23 @@ class DisciplineFiliereRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
-
     }
+
+    public function getIDFiliere(int $id_discipline_filiere) : int
+    {
+        $tableau = $this->createQueryBuilder(alias: 'x')
+            ->select('f.id')
+            ->leftJoin('x.filiere', 'fa')
+            ->leftJoin('fa.filiere', 'f')
+            ->andWhere('x.id = :id')
+            ->setParameter( 'id',  $id_discipline_filiere)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+
+        return $tableau ? $tableau['id'] : 0;
+    }
+    
 
     //    /**
     //     * @return DisciplineFiliere[] Returns an array of DisciplineFiliere objects
