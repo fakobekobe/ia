@@ -67,7 +67,10 @@ final class EvaluationController extends AbstractController
         /**
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
-        return $this->controlleur->liste($this->repository, null);
+        // On affiche les évaluatoins de l'année courante
+        $id_anneeCourante = 1;
+        $critaires = ['anneeacademique' => $id_anneeCourante]; 
+        return $this->controlleur->liste($this->repository, $critaires);
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] , requirements: ['id' => '[0-9]+'])]
@@ -153,5 +156,26 @@ final class EvaluationController extends AbstractController
             
         } 
         return $objet;
+    }
+
+    //----------------- GESTION DES EVALUATIONS DES INSCRITS -----------------------------
+    #[Route(path: "/courante", name: self::PREFIX_NAME . "_courante", methods: ["GET"])]
+    public function courante(Request $request): Response
+    {
+        /**
+         * Cette méthode du controller permet l'affichage de la page liste
+         */
+        return $this->render(view: 'evaluation/liste.html.twig', parameters: []);
+    }
+
+    #[Route(path: "/courante/liste", name: self::PREFIX_NAME . "_liste_courante", methods: ["GET"])]
+    public function listecourante(Request $request): Response
+    {
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        $id_user = $this->getUser()->getId();
+        $id_anneecourante = 1;// a modifier
+        return $this->controlleur->liste_courante($this->repository, $id_user, $id_anneecourante);
     }
 }

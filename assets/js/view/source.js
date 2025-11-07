@@ -581,9 +581,9 @@ function action_ajouter(
 }
 
 // Action liste
-function action_liste(URL, NOM_TABLEAU = 'dataTable') {
+function action_liste(URL, NOM_TABLEAU = 'dataTable', NOM_CIBLE = 'liste') {
     // Les variables globales
-    let URL_FETCH = "/" + URL + "/liste";
+    let URL_FETCH = "/" + URL + "/" + NOM_CIBLE;
     let table = $('#' + NOM_TABLEAU);
 
     fetch(URL_FETCH)

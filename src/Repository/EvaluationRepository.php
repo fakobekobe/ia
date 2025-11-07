@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\AnneeAcademique;
 use App\Entity\Classe;
+use App\Entity\Inscription;
 use App\Entity\DisciplineFiliere;
 use App\Entity\Evaluation;
 use App\Entity\FiliereAnneeCourante;
@@ -116,6 +117,12 @@ class EvaluationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    public function findInscription(int $id_eleve) : ?Inscription
+    {
+        $this->setRepository(repository: new InscriptionRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['eleve' => $id_eleve, 'anneeAcademique' => $this->findAnneeAcademique()->getId()]);
     }
 
 }

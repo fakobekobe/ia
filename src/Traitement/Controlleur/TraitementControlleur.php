@@ -404,6 +404,20 @@ class TraitementControlleur
         return (($donnees[0])->getTraitement())->actionLister($liste);
     }
 
+    public function liste_courante(mixed ...$donnees): Response
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
+
+        // On récupère l'id de l'inscrit
+        $id_classe = ($donnees[0])->findInscription($donnees[1]) ;
+
+        // On récupère la liste des objets
+        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['id' => "DESC"]);
+        dd($liste);
+        return (($donnees[0])->getTraitement())->actionLister($liste);
+    }
+
     /**
      * check est une méthode qui permet la gestion du chargement des données pour la modification du formulaire
      * @param \Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository $objetRepo
