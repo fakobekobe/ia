@@ -127,13 +127,22 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
 
-    public function existeEvaluationOrdre(int $id_evaluation, int $id_ordre) : bool
+    public function existeEvaluationOrdre(int $id_evaluation, int $id_ordre) : ?int
     {
-        return $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'ordre' => $id_ordre]) ? true : false;
+        $objet = $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'ordre' => $id_ordre]) ;
+        
+        return $objet ? $objet->getId() : null;
     }
 
-    public function existeEvaluationQuestionnaire(int $id_evaluation, int $id_questionnaire) : bool
+    public function existeEvaluationQuestionnaire(int $id_evaluation, int $id_questionnaire) : ?int
     {
-        return $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'questionnaire' => $id_questionnaire]) ? true : false;
+        $objet = $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'questionnaire' => $id_questionnaire]);
+        return $objet ? $objet->getId() : null;
+    }
+
+    public function existeQuestionEvaluation(int $id_evaluation, int $id_questionnaire, int $id_ordre) : ?int
+    {
+        $objet = $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'questionnaire' => $id_questionnaire, 'ordre' => $id_ordre]);
+        return $objet ? $objet->getId() : null;
     }
 }

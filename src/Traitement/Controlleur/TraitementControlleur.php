@@ -564,6 +564,7 @@ class TraitementControlleur
 
         $form->handleRequest(request: $request);
         $estValide = false;
+        $donnees = null;
 
         $data = $request->request->all()['question_evaluation'];
         $evaluation = $data['evaluation'] ?? null;
@@ -571,19 +572,19 @@ class TraitementControlleur
         $ordre = $data['ordre'] ?? null;
 
         if ($evaluation and $questionnaire and $ordre) {
-            $objet['evaluation'] = $evaluation;
-            $objet['questionnaire'] = $questionnaire;
-            $objet['ordre'] = $ordre;
+            $donnees['evaluation'] = $evaluation;
+            $donnees['questionnaire'] = $questionnaire;
+            $donnees['ordre'] = $ordre;
             $estValide = true;
         }
 
         //--------------------------------------------------------------------------------
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
-        $objetRepo->initialiserTraitement(form: $form, em: $em);
+        $objetRepo->initialiserTraitement(form: $form, em: $em, repository: $objetRepo);
 
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
-        return ($objetRepo->getTraitement())->actionModifier($estValide, $ordre);
+        return ($objetRepo->getTraitement())->actionModifier($estValide, $objet, $donnees);
     }
 
     /**

@@ -79,7 +79,6 @@ function action_ajouter(
 
     const traitement_succes = function () {
 
-        let form = $('#' + NOM_FORMULAIRE);
         let title = 'Enregistrement !';
         let text = 'Votre enregistrement a été effectué avec succès.';
 
@@ -87,6 +86,7 @@ function action_ajouter(
         if (id_modifier) {
             title = 'Modification !';
             text = 'Votre modification a été effectuée avec succès.';
+            id_modifier = 0;
         }
 
         Swal.fire({
@@ -96,9 +96,6 @@ function action_ajouter(
             timer: 1500
         });
 
-        if (id_modifier) {
-            id_modifier = 0;
-        }
         // On charge les nouvelles données avec la fonction de l'action liste
         action_liste(URL_LISTE, NOM_TABLEAU);
     };

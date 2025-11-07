@@ -125,7 +125,7 @@ class TraitementQuestionEvaluation extends TraitementAbstrait
     {        
         if($donnees[0]) 
         {                      
-            return $this->actionModifierSucces(objet: $donnees[1]);   
+            return $this->actionModifierSucces(objet: $donnees);   
         }else{
             return $this->actionModifierEchec(erreurs: Utilitaire::getErreur(form: $this->form));
         }
@@ -133,16 +133,59 @@ class TraitementQuestionEvaluation extends TraitementAbstrait
 
     public function actionModifierSucces(mixed $objet = null): JsonResponse
     {
-        $data = $this->form->getData();
-        $evaluation = $this->repository->findEvaluation($objet['evaluation']);
-        $questionnaire = $this->repository->findQuestionnaire($objet['questionnaire']);
-        $ordre = $this->repository->findOrdre($objet['ordre']);
+        $data = $objet[1];
+        $liste_id = [];
 
-        $data->setEvaluation($evaluation);
-        $data->setQuestionnaire($questionnaire);
-        $data->setOrdre($ordre);
+        // Vérification avant édition
+        $id_QE = $this->repository->existeQuestionEvaluation(
+            $objet[2]['evaluation'],
+            $objet[2]['questionnaire'],
+            $objet[2]['ordre']
+        );
+
+        $id_EQ = $this->repository->existeEvaluationQuestionnaire(
+            $objet[2]['evaluation'],
+            $objet[2]['questionnaire']
+        );
+
+        $id_EO = $this->repository->existeEvaluationOrdre(
+            $objet[2]['evaluation'],
+            $objet[2]['ordre']
+        );
+
+        // algo permettant de valider une modification
+        $liste_id[] = $id_QE;
+        $liste_id[] = $id_EQ;
+        $liste_id[] = $id_EO;
+        $cpt = 0;
+        $i = 0;
+        foreach($liste_id as $id)
+        {
+            if($id)
+            {
+                if($id == $data->getId())
+                {
+                    $i++;
+                }
+                $cpt++;
+            }
+        }
+        //--------------------------------------
         
-        $this->em->flush();
-        return new JsonResponse(data: ['code' => self::SUCCES]);
+        if(!$cpt or $cpt == $i)
+        {
+            $evaluation = $this->repository->findEvaluation($objet[2]['evaluation']);
+            $questionnaire = $this->repository->findQuestionnaire($objet[2]['questionnaire']);
+            $ordre = $this->repository->findOrdre($objet[2]['ordre']);
+
+            $data->setEvaluation($evaluation);
+            $data->setQuestionnaire($questionnaire);
+            $data->setOrdre($ordre);
+            
+            $this->em->flush();
+            return new JsonResponse(data: ['code' => self::SUCCES]);
+        }else{
+            return new JsonResponse(data: ['code' => self::EXCEPTION, 'exception' => "Ce questionnaire d'évaluation existe déjà"]);
+        }        
     }
 }
