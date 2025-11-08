@@ -23,6 +23,7 @@ class AppExtension extends AbstractExtension
     {
         return [
             new TwigFunction(name: 'app_modal_btn', callable: [AppExtensionRuntime::class, 'app_modal_btn']),
+            new TwigFunction(name: 'puce_alphabet', callable: [AppExtensionRuntime::class, 'puce_alphabet']),
         ];
     }
 }

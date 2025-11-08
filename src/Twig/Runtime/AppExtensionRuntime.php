@@ -74,4 +74,14 @@ HTML;
   {
     return (explode(separator: "_",string: $nom))[0];
   }
+
+  public function puce_alphabet(int $key) : string
+  {
+    $data = ['a','b','c','d','e',
+        'f','g','h','i','j','k','l',
+        'm','n','o','p','q','r','s',
+        't','u','v','w','x','y','z'];
+    return $data[$key];
+  }
+  
 }

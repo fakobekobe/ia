@@ -422,6 +422,18 @@ function cible_onglet(P_BTN, P_SOURCE, P_CIBLE, NOM_TABLEAU, P_PROPO = true) {
     });
 }
 
+function getListeCheckbox(check_groupe) {
+    let groupes = $('.' + check_groupe);
+    let liste = [];
+    groupes.each(function (e) {
+        if ($(this).is(':checked')) {
+            liste.push($(this).val());
+        }
+    });
+
+    return liste;
+}
+
 //---------------------------------------------------
 
 
@@ -581,9 +593,9 @@ function action_ajouter(
 }
 
 // Action liste
-function action_liste(URL, NOM_TABLEAU = 'dataTable', NOM_CIBLE = 'liste') {
+function action_liste(URL, NOM_TABLEAU = 'dataTable') {
     // Les variables globales
-    let URL_FETCH = "/" + URL + "/" + NOM_CIBLE;
+    let URL_FETCH = "/" + URL + "/liste";
     let table = $('#' + NOM_TABLEAU);
 
     fetch(URL_FETCH)

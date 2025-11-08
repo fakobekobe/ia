@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\QuestionEvaluationType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 #[Route(path:'/question-evaluation')]
 
@@ -50,7 +51,7 @@ final class QuestionEvaluationController extends AbstractController
         }else{
             return $this->render(view: 'question_evaluation/index.html.twig', parameters: [
             'form' => $contenu['form']->createView(),
-        ]);
+            ]);
         }
         
     }
@@ -101,6 +102,42 @@ final class QuestionEvaluationController extends AbstractController
             em: $this->em,  
             id: $id,
         );
+    }
+
+    #[Route(path:'/composition/{id}', name: self::PREFIX_NAME . "_composition", methods: ["GET","POST"], requirements: ['id' => '[0-9]+'])]
+    public function composition(int $id): Response
+    {
+        // Les variables
+        $liste_propositions = [];
+        $donnees = [];
+
+        // La liste des QuestionnaireEvaluation
+        $questionnaireEvaluation = $this->repository->findListeQuestionnaires(id_evaluation: $id);
+
+        // On récupère la liste des propositions par questionnaire
+        foreach($questionnaireEvaluation as $question){
+            $liste_propositions = $this->repository->getListePropositions(id_questionnaire: $question['id_questionnaire']);
+            $donnees[] = [
+                'id_question_evaluation' => $question['id_question_evaluation'],
+                'question' => $question['question'],
+                'id_type_questionnaire' => $question['id_type_questionnaire'],
+                'proposition' => $liste_propositions,
+            ];
+        }
+
+        // On récupère l'évaluation
+        $evaluation = $this->repository->findEvaluation(id: $id);
+        return $this->render(view: 'question_evaluation/composition.html.twig', parameters: [
+            'evaluation' => $evaluation,
+            'data' => $donnees,
+        ]);
+    }
+
+    #[Route(path:'/resultat', name: self::PREFIX_NAME . "_resultat", methods: ["POST"])]
+    public function resultat(Request $request): Response
+    {
+        $data = $request->request->all();
+        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $data]);
     }
 
 }

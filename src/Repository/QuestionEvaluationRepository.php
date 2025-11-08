@@ -145,4 +145,24 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
         $objet = $this->findOneBy(criteria: ['evaluation' => $id_evaluation, 'questionnaire' => $id_questionnaire, 'ordre' => $id_ordre]);
         return $objet ? $objet->getId() : null;
     }
+
+    public function findListeQuestionnaires(int $id_evaluation): array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['x.id as id_question_evaluation','q.id as id_questionnaire','q.question', 't.id as id_type_questionnaire'])
+            ->leftJoin('x.questionnaire', 'q')
+            ->leftJoin('q.typequestionnaire', 't')
+            ->andWhere('x.evaluation = :id_evaluation')
+            ->setParameter('id_evaluation', $id_evaluation)
+            ->orderBy(sort: 'x.ordre', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    public function getListePropositions(int $id_questionnaire) : array
+    {
+        $this->setRepository(repository: new PropositionRepository(registry: $this->registry));
+        return $this->getRepository()->findBy(criteria: ['questionnaire' => $id_questionnaire]);
+    }
 }

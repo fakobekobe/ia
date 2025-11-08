@@ -410,12 +410,52 @@ class TraitementControlleur
         ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
 
         // On récupère l'id de l'inscrit
-        $id_classe = ($donnees[0])->findInscription($donnees[1]) ;
+        $id_classe = (($donnees[0])->findInscription($donnees[1]))->getClasse()->getId() ;
 
         // On récupère la liste des objets
         $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['id' => "DESC"]);
-        dd($liste);
-        return (($donnees[0])->getTraitement())->actionLister($liste);
+        
+        function chaine_data(array $donnees): string
+        {        
+            $tab = "";
+            $i = 0;
+            $separateur = ';x;';
+            $nb = count(value: $donnees); 
+
+            foreach($donnees as $data)
+            {
+                $evaluation = htmlspecialchars(string: $data->getDescription());
+                $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplinefiliere()->getDiscipline()->getNom()));
+                $type = ucfirst(string: htmlspecialchars(string: $data->getTypeevaluation()->getType()));
+                
+                $i++;
+                $v = ($i != $nb) ? '!x!':'';
+                $tab .=  $i . $separateur . 
+                $evaluation . $separateur . 
+                $type . $separateur . 
+                $discipline . $separateur . 
+                lien_a(id: $data->getId()) . $v;
+            }
+
+            return $tab;
+        }
+
+        function lien_a(int $id): string
+        {
+            return <<<HTML
+        <div class="d-sm-inline-flex">
+            <form method="POST" action="/question-evaluation/composition/$id">
+                <button class="btn btn-success btn-block" title="Composer"><i class="typcn typcn-edit"></i></button>
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('_csrf_token') }}">
+            </form>
+        </div>
+HTML;
+    }
+
+        return new JsonResponse(data: [
+            'code' => 'SUCCES',
+            'html' => chaine_data(donnees: $liste)
+        ]);
     }
 
     /**

@@ -300,17 +300,17 @@ function action_inscrire(
 
 }
 
-function getListeCheckbox(check_groupe) {
-    let groupes = $('.' + check_groupe);
-    let liste = [];
-    groupes.each(function (e) {
-        if ($(this).is(':checked')) {
-            liste.push($(this).val());
-        }
-    });
+// function getListeCheckbox(check_groupe) {
+//     let groupes = $('.' + check_groupe);
+//     let liste = [];
+//     groupes.each(function (e) {
+//         if ($(this).is(':checked')) {
+//             liste.push($(this).val());
+//         }
+//     });
 
-    return liste;
-}
+//     return liste;
+// }
 
 function reset(NOM_FORM, BTN_ANNULER = "annulerinscrire")
 {
