@@ -3,6 +3,7 @@
 namespace App\Traitement\Model;
 
 use App\Traitement\Abstrait\TraitementAbstrait;
+use App\Traitement\Utilitaire\Utilitaire;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -25,6 +26,9 @@ class TraitementCoursClasse extends TraitementAbstrait
         $objet['id'] = ($donnees[0])->getId();
         $objet['cours'] = ($donnees[0])->getCours()->getId();
         $objet['classe'] = ($donnees[0])->getClasse()->getId();
+        $liste = $this->repository->getListeDisciplines(($donnees[0])->getCours()->getProfesseur()->getId(), $objet['classe']);
+        $objet['discipline'] = $liste ? Utilitaire::getOptionsSelect(objet:$liste, label: 'Discipline', index: ($donnees[0])->getDisciplineFiliere()->getId()) : "<option value=\"\">--- Discipline ---</option>";
+       
         return $objet;
     }
 
@@ -39,14 +43,16 @@ class TraitementCoursClasse extends TraitementAbstrait
         {
             $cours = ucfirst(string: htmlspecialchars(string: $data->getCours()->getTitre()));
             $classe = ucfirst(string: htmlspecialchars(string: $data->getClasse()->getDescription()));
+            $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplineFiliere()->getDiscipline()->getNom()));
 
-            $nom = $cours . ' => ' . $classe;
+            $nom = $cours . ' => ' . $classe . ' => ' . $discipline;
             
             $i++;
             $v = ($i != $nb) ? '!x!':'';
             $tab .=  $i . $separateur . 
             $cours . $separateur . 
             $classe . $separateur . 
+            $discipline . $separateur . 
             $this->lien_a(id: $data->getId(), nom: $nom) . $v;
         }
 

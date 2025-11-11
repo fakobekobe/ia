@@ -137,7 +137,8 @@ final class QuestionEvaluationController extends AbstractController
     public function resultat(Request $request): Response
     {
         $data = $request->request->all();
-        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $data]);
+        $path_tableaudebord = '/tableaudebord';
+        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path_tableaudebord]);
     }
 
 }

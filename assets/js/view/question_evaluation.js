@@ -1,7 +1,7 @@
 // Les variables locales
 let P_URL = 'question-evaluation', 
 NOM_FORM = "question_evaluation_", 
-texteTitre = "Ajouter une question d'une évaluation";
+texteTitre = "Ajouter un épreuve";
 const URL_SELECT_FILIERE = "discipline-filiere",
     PLACEHOLDER_DISCIPLINE = "Discipline",
     URL_SELECT_CYCLE = "periode-academique",
@@ -162,7 +162,7 @@ action_liste(P_URL);
 action_supprimer(P_URL);
 
 // Exécution de la fonction de l'action check
-action_check(P_URL, NOM_FORM, "Modifier une question d'une évaluation", check_select, LABEL_SELECT);
+action_check(P_URL, NOM_FORM, "Modifier une épreuve", check_select, LABEL_SELECT);
 
 // On exécute le traitement du bouton de fermeture
 fermer_formulaire();

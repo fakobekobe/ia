@@ -41,6 +41,10 @@ class Evaluation
 
     #[ORM\Column]
     #[Assert\NotBlank]
+    private ?DateTime $dateFin = null;
+
+    #[ORM\Column]
+    #[Assert\NotBlank]
     #[Assert\Positive()]
     private ?int $duree = null;
 
@@ -136,6 +140,28 @@ class Evaluation
         return $this->date->format(format: "Y-m-d\\TH:i") ?? '';
     }
 
+    public function getDateFin(): ?DateTime
+    {
+        return $this->dateFin;
+    }
+
+    public function setDateFin(?DateTime $date): static
+    {
+        $this->dateFin = $date;
+
+        return $this;
+    }
+
+    public function getDateFinAffichage(): string
+    {
+        return $this->dateFin->format(format: 'd/m/Y') ?? '';
+    }
+
+    public function getDateFinHTML(): string
+    {
+        return $this->dateFin->format(format: "Y-m-d\\TH:i") ?? '';
+    }
+
     public function getDuree(): ?int
     {
         return $this->duree;
@@ -162,6 +188,6 @@ class Evaluation
 
     public function getDescription(): string
     {
-        return $this->getDateAffichage() . ' - Durée : ' . $this->getDuree() . ' minutes - Barème : /' . $this->getBareme();
+        return 'Du ' . $this->getDateAffichage() . ' au ' . $this->getDateFinAffichage() . ' - Durée : ' . $this->getDuree() . ' minutes - Barème : /' . $this->getBareme();
     }
 }

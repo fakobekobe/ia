@@ -92,7 +92,12 @@ class EvaluationType extends AbstractType
                     'min' => 1
                 ],
             ],)
-            ->add(child: 'date', type:DateTimeType::class, options: [] )
+            ->add(child: 'date', type:DateTimeType::class, options: [
+                'label' => 'Date de début',
+            ] )
+            ->add(child: 'dateFin', type:DateTimeType::class, options: [
+                'label' => 'Date de fin',
+            ] )
         ;
     }
 

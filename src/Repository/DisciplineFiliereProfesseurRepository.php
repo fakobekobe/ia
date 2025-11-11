@@ -90,4 +90,9 @@ class DisciplineFiliereProfesseurRepository extends ServiceEntityRepository
         return $tableau ? $tableau['id'] : 0;
     }
 
+    public function getListeDisciplineFiliere(int $id_professeur) : array
+    {
+        return $this->findBy(criteria: ['professeur' => $id_professeur]);
+    }
+
 }

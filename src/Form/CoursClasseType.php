@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -46,8 +47,8 @@ class CoursClasseType extends AbstractType
                     return $er->createQueryBuilder('a')
                         ->leftJoin('a.classe', 'c')
                         ->leftJoin('a.professeur', 'p')
-                        //->where('p.id = :id')
-                        //->setParameter('id', $this->security->getToken()->getUser()->getId())
+                         ->where('p.id = :id')
+                        ->setParameter('id', $this->security->getToken()->getUser()->getId())
                         ->orderBy('c.id', 'ASC')                        
                         ;
                 },
@@ -64,6 +65,17 @@ class CoursClasseType extends AbstractType
                 ],
                 'constraints' => [
                     new NotBlank,
+                ],
+            ])
+            ->add(child: 'discipline', type: ChoiceType::class, options: [
+                'label' => false,
+                'mapped' => false,
+                'placeholder' => '--- Discipline ---',
+                'attr' => [
+                    'class' => 'form-control'
+                ],
+                'constraints' => [
+                    new NotBlank, 
                 ],
             ])
         ;

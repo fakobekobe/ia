@@ -72,29 +72,9 @@ class DisciplineFiliereRepository extends ServiceEntityRepository
         return $tableau ? $tableau['id'] : 0;
     }
     
-
-    //    /**
-    //     * @return DisciplineFiliere[] Returns an array of DisciplineFiliere objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('d')
-    //            ->andWhere('d.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('d.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?DisciplineFiliere
-    //    {
-    //        return $this->createQueryBuilder('d')
-    //            ->andWhere('d.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function getListeDisciplineFiliere(int $id_filiere_annee_courante): array
+    {
+        return $this->findBy(criteria: ['filiere' => $id_filiere_annee_courante]);
+    }
+    
 }

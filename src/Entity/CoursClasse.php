@@ -23,6 +23,10 @@ class CoursClasse
     #[ORM\JoinColumn(nullable: false)]
     private ?Classe $classe = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?DisciplineFiliere $disciplineFiliere = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -48,6 +52,18 @@ class CoursClasse
     public function setClasse(?Classe $classe): static
     {
         $this->classe = $classe;
+
+        return $this;
+    }
+
+    public function getDisciplineFiliere(): ?DisciplineFiliere
+    {
+        return $this->disciplineFiliere;
+    }
+
+    public function setDisciplineFiliere(?DisciplineFiliere $disciplineFiliere): static
+    {
+        $this->disciplineFiliere = $disciplineFiliere;
 
         return $this;
     }

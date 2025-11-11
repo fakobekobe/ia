@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title "Questions d'une évaluation" %}
+{% block title "Epreuve" %}
 
 {% block body %}
 	<div
@@ -8,8 +8,8 @@
 		
 		<div class="row">
 			<div class="col-sm-6">
-				<h5 class="mb-0 font-weight-bold">Gestion > Questions d'une évaluation</h5>
-				<p>Gestion des questions d'une évaluation</p>
+				<h5 class="mb-0 font-weight-bold">Gestion > Epreuve</h5>
+				<p>Gestion des épreuves</p>
 			</div>
 		</div>
 
@@ -18,15 +18,15 @@
 				<div class="card">
 					<div class="card-body">
 						<div class="d-flex flex-wrap justify-content-between">
-							<h4 class="card-title mb-3">Liste des questions d'une évaluation</h4>
+							<h4 class="card-title mb-3">Liste des épreuves</h4>
 							<div class="mb-3">
 								<button class="m-0 font-weight-bold btn btn-secondary btn-sm" data-toggle="modal" data-target="#ajouterBackdrop">
 									<i class="typcn typcn-plus"></i>
-									Ajouter une question d'une évaluation
+									Ajouter une épreuve
 								</button>
 
 								<!-- Appel de la fonction d'extension de twig -->
-								{{app_modal_btn(form: form, titre: "Ajouter une question d'une évaluation") | raw }}
+								{{app_modal_btn(form: form, titre: "Ajouter une épreuve") | raw }}
 								<!-- -->
 
 							</div>

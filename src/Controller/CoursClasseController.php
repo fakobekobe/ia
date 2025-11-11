@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
@@ -97,4 +98,35 @@ final class CoursClasseController extends AbstractController
             id: $id,
         );
     }
+
+    #[Route(path: "/select", name: self::PREFIX_NAME . "_select", methods: ["POST"])]
+    public function select(Request $request): Response
+    {
+        $id_classe = $request->request->get(key: 'id');
+        $id_classe = $id_classe ?: 0;
+        $label = $request->request->get(key: 'label');
+        $id_user = $this->getUser()->getId();
+
+        return $this->repository->actionSelect(label: $label, mixe: [$id_user, $id_classe]);
+    }
+
+    #[Route(path:'/disponible', name: self::PREFIX_NAME . "_disponible", methods:["GET"])]
+    public function disponible(Request $request): Response
+    {        
+        /**
+         * Cette méthode du controller permet l'affichage de la page liste
+         */
+        return $this->render(view: 'cours_classe/liste.html.twig', parameters: []);
+    }
+
+    #[Route(path: "/disponible/liste", name: self::PREFIX_NAME . "_liste_disponible", methods: ["GET"])]
+    public function listecourante(Request $request): Response
+    {
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        $id_user = $this->getUser()->getId();
+        return $this->controlleur->liste_disponible($this->repository, $id_user);
+    }
+
 }

@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Cours disponibles' %}
+
+{% block body %}
+	<div
+		class="content-wrapper">
+		
+		<div class="row">
+			<div class="col-sm-6">
+				<h5 class="mb-0 font-weight-bold">Gestion > Cours disponibles</h5>
+				<p>Gestion des cours disponibles</p>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-12 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-between">
+							<h4 class="card-title mb-3">Liste des cours disponibles</h4>
+						</div>
+
+						<!-- Début du Tableau -->
+						<div class="table-responsive">
+							<table class="table table-bordered table-striped" id="dataTable" width="100%" cellspacing="0">
+								<thead>
+									<tr>
+										<th>N°</th>
+										<th>Discipline</th>
+										<th>Professeur</th>
+										<th>Titre</th>
+										<th>Cours</th>
+									</tr>
+								</thead>
+							</table>
+						</div>
+						<!-- FIn du Tableau -->
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	<script src="{{ asset('js/view/disponible.js') }}"></script>
+{% endblock %}

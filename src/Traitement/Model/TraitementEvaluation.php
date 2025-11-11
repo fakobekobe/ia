@@ -43,6 +43,7 @@ class TraitementEvaluation extends TraitementAbstrait
         $objet['duree'] = ($donnees[0])->getDuree();
         $objet['bareme'] = ($donnees[0])->getBareme();
         $objet['date'] = ($donnees[0])->getDateHTML();
+        $objet['dateFin'] = ($donnees[0])->getDateHTML();
         
         return $objet;
     }
@@ -65,6 +66,7 @@ class TraitementEvaluation extends TraitementAbstrait
             $duree = $data->getDuree();
             $bareme = $data->getBareme();
             $date = $data->getDateAffichage();
+            $dateFin = $data->getDateFinAffichage();
             
             $nom = $classe . ' => ' . $type . ' => ' . $date;
 
@@ -80,6 +82,7 @@ class TraitementEvaluation extends TraitementAbstrait
             $duree . $separateur .
             $bareme . $separateur .
             $date . $separateur .
+            $dateFin . $separateur .
             $this->lien_a(id: $data->getId(), nom: $nom) . $v;
         }
 

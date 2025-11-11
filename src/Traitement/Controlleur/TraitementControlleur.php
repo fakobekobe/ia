@@ -4,6 +4,7 @@ namespace App\Traitement\Controlleur;
 
 use App\Entity\Classe;
 use App\Entity\Cours;
+use App\Entity\DisciplineFiliere;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -117,15 +118,18 @@ class TraitementControlleur
             $data = $request->request->all();
             $cours = $data['cours_classe']['cours'] ?? null;
             $classe = $data['cours_classe']['classe'] ?? null;
+            $discipline = $data['cours_classe']['discipline'] ?? null;
             $estValide = false;
 
-            if ($cours and $classe) {
+            if ($cours and $classe and $discipline) {
                 // On récupère les objets
                 $classe = $em->getRepository(className: Classe::class)->findOneBy(criteria: ['id' => (int)$classe]);
                 $cours = $em->getRepository(className: Cours::class)->findOneBy(criteria: ['id' => (int)$cours]);
+                $disciplineFiliere = $em->getRepository(className: DisciplineFiliere::class)->findOneBy(criteria: ['id' => (int)$discipline]);
 
                 $objet->setCours($cours);
                 $objet->setClasse($classe);
+                $objet->setDisciplineFiliere($disciplineFiliere);
                 $estValide = true;
             }
 
@@ -452,10 +456,69 @@ class TraitementControlleur
 HTML;
     }
 
-        return new JsonResponse(data: [
-            'code' => 'SUCCES',
-            'html' => chaine_data(donnees: $liste)
-        ]);
+        if($liste)
+        {
+            return new JsonResponse(data: [
+                'code' => 'SUCCES',
+                'html' => chaine_data(donnees: $liste)
+            ]);
+        }else{
+            return new JsonResponse(data: [
+                'code' => 'ECHEC',
+            ]);
+        }
+        
+    }
+
+    public function liste_disponible(mixed ...$donnees): Response
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
+
+        // On récupère l'id de l'inscrit
+        $id_classe = (($donnees[0])->findInscription($donnees[1]))->getClasse()->getId();
+
+        // On récupère la liste des objets
+        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe], orderBy: ['id' => "DESC"]);
+        
+        function chaine_data_2(array $donnees): string
+        {        
+            $tab = "";
+            $i = 0;
+            $separateur = ';x;';
+            $nb = count(value: $donnees); 
+
+            foreach($donnees as $data)
+            {
+                $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplineFiliere()->getDiscipline()->getNom()));
+                $professeur = htmlspecialchars(string: $data->getCours()->getProfesseur()->getNomComplet());
+                $titre = htmlspecialchars(string: $data->getCours()->getTitre());
+                $fichier = Utilitaire::telecharger_cours(path: $data->getCours()->getId());
+                
+                $i++;
+                $v = ($i != $nb) ? '!x!':'';
+                $tab .=  $i . $separateur . 
+                $discipline . $separateur . 
+                $professeur . $separateur . 
+                $titre . $separateur . 
+                $fichier .  $v;
+            }
+
+            return $tab;
+        }
+
+        if($liste)
+        {
+            return new JsonResponse(data: [
+                'code' => 'SUCCES',
+                'html' => chaine_data_2(donnees: $liste)
+            ]);
+        }else{
+            return new JsonResponse(data: [
+                'code' => 'ECHEC',
+            ]);
+        }
+        
     }
 
     /**
@@ -551,15 +614,18 @@ HTML;
         $data = $request->request->all();
         $cours = $data['cours_classe']['cours'] ?? null;
         $classe = $data['cours_classe']['classe'] ?? null;
+        $discipline = $data['cours_classe']['discipline'] ?? null;
         $estValide = false;
 
-        if ($cours and $classe) {
+        if ($cours and $classe and $discipline) {
             // On récupère les objets
             $classe = $em->getRepository(className: Classe::class)->findOneBy(criteria: ['id' => (int)$classe]);
             $cours = $em->getRepository(className: Cours::class)->findOneBy(criteria: ['id' => (int)$cours]);
+            $disciplineFiliere = $em->getRepository(className: DisciplineFiliere::class)->findOneBy(criteria: ['id' => (int)$discipline]);
 
             $objet->setCours($cours);
             $objet->setClasse($classe);
+            $objet->setDisciplineFiliere($disciplineFiliere);
             $estValide = true;
         }
 

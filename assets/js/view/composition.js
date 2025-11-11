@@ -15,7 +15,7 @@ function decompteur()
     };
 }
 
-//id_temps = setInterval(decompteur, 1000); // 60000 = 1 minute
+id_temps = setInterval(decompteur, 1000); // 60000 = 1 minute
 
 // Gestion du bouton treminer
 function terminer_composition(_URL, ID_TIMER, BTN_TERMINER = 'terminer')
@@ -80,7 +80,10 @@ function recuperation_checkbox(PREFIX_URL, CHECK = 'check', NOM_HIDDEN = 'nombre
     };
 
     const traitement_succes = function (data) {
-        console.log(data);
+        // Redirection au tableau de bord
+        setTimeout(function(){
+            window.location.href = data;
+        }, 5000);
     };
 
     const traitement_echec = function (erreur) {
