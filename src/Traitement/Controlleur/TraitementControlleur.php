@@ -417,7 +417,7 @@ class TraitementControlleur
         $id_classe = (($donnees[0])->findInscription($donnees[1]))->getClasse()->getId() ;
 
         // On récupère la liste des objets
-        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['id' => "DESC"]);
+        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "ASC"]);
         
         function chaine_data(array $donnees): string
         {        
@@ -446,11 +446,12 @@ class TraitementControlleur
 
         function lien_a(int $id): string
         {
+            $crftoken = "{{ csrf_token('_auth$id') }}";
             return <<<HTML
         <div class="d-sm-inline-flex">
             <form method="POST" action="/question-evaluation/composition/$id">
                 <button class="btn btn-success btn-block" title="Composer"><i class="typcn typcn-edit"></i></button>
-                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('_csrf_token') }}">
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="$crftoken">
             </form>
         </div>
 HTML;

@@ -10,6 +10,8 @@
 					{{evaluation.getTypeevaluation().getType()}}
 					du
 					{{evaluation.getDateAffichage()}}
+					au
+					{{evaluation.getDateFinAffichage()}}
 				</h5>
 				<h5 class="mb-0 font-weight-bold">
 					Barème : /
@@ -46,18 +48,35 @@
 											{{d.question}}</h5>
 									</div>
 									<div class="row ml-3">
-										{% for p in d.proposition %}
-											<div class="col-md- mr-3">
-												<div class="d-flex">
-													{{puce_alphabet(loop.index0)}}&#41;
-													{{p.contenu}}
-													<div class="custom-control custom-checkbox small ml-2">
-														<input type="checkbox" class="custom-control-input check{{i}}" name="check{{i}}{{loop.index}}" id="check{{i}}{{loop.index}}" value="{{p.id}}">
-														<label class="custom-control-label" for="check{{i}}{{loop.index}}"></label>
+
+										{% if (d.id_type_questionnaire == id_type_questionnaire) %}
+
+											{% for p in d.proposition %}
+												<div class="col-md- mr-3">											
+													<div class="d-flex">
+														{{puce_alphabet(loop.index0)}}&#41;
+														{{p.contenu}}
+														<div class="custom-control custom-checkbox small ml-2">
+															<input type="checkbox" class="custom-control-input check{{i}}" name="check{{i}}{{loop.index}}" id="check{{i}}{{loop.index}}" value="{{p.id}}">
+															<label class="custom-control-label" for="check{{i}}{{loop.index}}"></label>
+														</div>
 													</div>
 												</div>
+											{% endfor %}
+
+										{% else %}
+											<div class="col-md-12">
+												<textarea class="form-control" 
+													rows = "5"
+													cols = "100%"
+													name = "texte{{i}}" 
+													id = "texte{{i}}" 
+													placeholder = "Réponse">
+												</textarea>
 											</div>
-										{% endfor %}
+										{% endif %}
+
+										
 									</div>
 								</div>
 							{% endfor %}

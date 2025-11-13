@@ -6,6 +6,8 @@ use App\Entity\QuestionEvaluation;
 use App\Entity\Evaluation;
 use App\Entity\Questionnaire;
 use App\Entity\Ordre;
+use App\Entity\Inscription;
+//use App\Entity\Reponse;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\AnneeAcademique;
@@ -13,6 +15,7 @@ use App\Entity\Classe;
 use App\Entity\DisciplineFiliere;
 use App\Entity\FiliereAnneeCourante;
 use App\Entity\PeriodeAcademique;
+use App\Entity\Proposition;
 use App\Traitement\Model\TraitementQuestionEvaluation;
 use App\Trait\TraitementTrait;
 use Doctrine\ORM\EntityManagerInterface;
@@ -165,4 +168,21 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
         $this->setRepository(repository: new PropositionRepository(registry: $this->registry));
         return $this->getRepository()->findBy(criteria: ['questionnaire' => $id_questionnaire]);
     }
+
+    public function getInscription(int $id_user, int $id_annee_academique) : ?Inscription
+    {
+        $this->setRepository(repository: new InscriptionRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(['eleve' => $id_user, 'anneeAcademique' => $id_annee_academique]);
+    }
+
+    public function getProposition(int $id_proposition) : ?Proposition
+    {
+        $this->setRepository(repository: new PropositionRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(['id' => $id_proposition]);
+    }
+
+    // public function getNewReponse() : Reponse
+    // {
+    //     return new Reponse;
+    // }
 }

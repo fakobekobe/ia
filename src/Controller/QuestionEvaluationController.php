@@ -12,7 +12,8 @@ use App\Repository\QuestionEvaluationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\QuestionEvaluationType;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 #[Route(path:'/question-evaluation')]
@@ -21,6 +22,7 @@ final class QuestionEvaluationController extends AbstractController
 {
     private const PREFIX_NAME = 'app_question_evaluation';
     private const TYPEFORM = QuestionEvaluationType::class;
+    private const TYPE_QUESTIONNAIRE = 1; // A modifier pour charger l'id du type de questionnaire dans la configuration
     private TraitementControlleur $controlleur;
     private QuestionEvaluationRepository $repository;
 
@@ -104,9 +106,14 @@ final class QuestionEvaluationController extends AbstractController
         );
     }
 
-    #[Route(path:'/composition/{id}', name: self::PREFIX_NAME . "_composition", methods: ["GET","POST"], requirements: ['id' => '[0-9]+'])]
-    public function composition(int $id): Response
+    #[Route(path:'/composition/{id}', name: self::PREFIX_NAME . "_composition", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function composition(Request $request, int $id, CsrfTokenManagerInterface $csrfTokenManagerInterface): Response
     {
+        if(!$this->isCsrfTokenValid("_auth$id", $csrfTokenManagerInterface->getToken("_auth$id")->getValue()))
+        {
+            $this->redirectToRoute(route: 'app_evaluation_courante');
+        }
+
         // Les variables
         $liste_propositions = [];
         $donnees = [];
@@ -120,7 +127,7 @@ final class QuestionEvaluationController extends AbstractController
             $donnees[] = [
                 'id_question_evaluation' => $question['id_question_evaluation'],
                 'question' => $question['question'],
-                'id_type_questionnaire' => $question['id_type_questionnaire'],
+                'id_type_questionnaire' => (int)$question['id_type_questionnaire'],
                 'proposition' => $liste_propositions,
             ];
         }
@@ -130,15 +137,55 @@ final class QuestionEvaluationController extends AbstractController
         return $this->render(view: 'question_evaluation/composition.html.twig', parameters: [
             'evaluation' => $evaluation,
             'data' => $donnees,
+            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
         ]);
     }
 
     #[Route(path:'/resultat', name: self::PREFIX_NAME . "_resultat", methods: ["POST"])]
     public function resultat(Request $request): Response
     {
+        // Les variables
+        $cpt = 0;
+        $donnees = [];
+
         $data = $request->request->all();
+        $id_evaluation = $data['id'];
+
+        // On récupère l'inscription 
+        $id_annee_academique = 1; // Annéée academique en cours
+        $inscription = $this->repository->getInscription(id_user: $this->getUser()->getId(), id_annee_academique: $id_annee_academique);
+
+        // La liste des QuestionnaireEvaluation
+        $questionnaireEvaluation = $this->repository->findListeQuestionnaires(id_evaluation: $id_evaluation);
+
+        // On récupère la liste des propositions par questionnaire
+        foreach($questionnaireEvaluation as $question){
+
+            // On récupère chaque réponse de l'élève
+            if(!empty($data['choix'. $cpt]))
+            {
+                foreach($data['choix'. $cpt] as $choix){
+                    // On enregistre la réponse
+                    $donnees[] = $choix;
+                }
+            }else{
+                if(!empty($data['texte'. $cpt]))
+                {
+                    $donnees[] = $data['texte'. $cpt];
+                }
+            }
+
+            // $donnees[] = [
+            //     'id_question_evaluation' => $question['id_question_evaluation'],
+            //     'question' => $question['question'],
+            //     'id_type_questionnaire' => (int)$question['id_type_questionnaire'],
+            // ];
+            $cpt++;
+        }
+
         $path_tableaudebord = '/tableaudebord';
-        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path_tableaudebord]);
+        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $donnees]);
+        //return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path_tableaudebord]);
     }
 
 }

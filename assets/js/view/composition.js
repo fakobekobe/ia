@@ -15,7 +15,7 @@ function decompteur()
     };
 }
 
-id_temps = setInterval(decompteur, 1000); // 60000 = 1 minute
+//id_temps = setInterval(decompteur, 1000); // 60000 = 1 minute
 
 // Gestion du bouton treminer
 function terminer_composition(_URL, ID_TIMER, BTN_TERMINER = 'terminer')
@@ -28,7 +28,7 @@ function terminer_composition(_URL, ID_TIMER, BTN_TERMINER = 'terminer')
             title: "Succès",
             text: "Fin de la composition",
             icon: "success",
-            timer: 10000
+            timer: 5000
         });
 
         recuperation_checkbox(_URL);
@@ -36,7 +36,7 @@ function terminer_composition(_URL, ID_TIMER, BTN_TERMINER = 'terminer')
 
 } 
 
-function recuperation_checkbox(PREFIX_URL, CHECK = 'check', NOM_HIDDEN = 'nombre_question', NOM_HIDDEN_EVALUATION = 'id_evaluation')
+function recuperation_checkbox(PREFIX_URL, CHECK = 'check', TEXT = 'texte', NOM_HIDDEN = 'nombre_question', NOM_HIDDEN_EVALUATION = 'id_evaluation')
 {
     let champ_hidden = $('#' + NOM_HIDDEN),
         champ_id_evaluation = $('#' + NOM_HIDDEN_EVALUATION),
@@ -49,11 +49,19 @@ function recuperation_checkbox(PREFIX_URL, CHECK = 'check', NOM_HIDDEN = 'nombre
     {
         liste = getListeCheckbox(CHECK + i);
 
-        // On ajoute les valeurs du tableau dans le tableau choix
-        // pour éviter d'avoir une chaine en faisant data.append('choix', liste_choix);
-        for (const valeur of liste.values()) {
-            data.append('choix'+ i +'[]', valeur);
+        if(liste.length > 0){
+            // On ajoute les valeurs du tableau dans le tableau choix
+            // pour éviter d'avoir une chaine en faisant data.append('choix', liste_choix);
+            for (const valeur of liste.values()) {
+                data.append('choix'+ i +'[]', valeur);
+            }
+        }else{
+            champ = document.getElementById(TEXT + i);
+            if (champ && champ.nodeName.toLowerCase() == 'textarea') {
+                data.append('texte'+ i, champ.value);
+            }
         }
+        
     }
 
     // On ajoute l'id_evluation
@@ -70,6 +78,8 @@ function recuperation_checkbox(PREFIX_URL, CHECK = 'check', NOM_HIDDEN = 'nombre
     function traitementJson(data) {
         switch (data.code) {
             case 'SUCCES':
+                console.log(data.data);
+                return;
                 traitement_succes(data.data);
                 break;
 
@@ -83,7 +93,7 @@ function recuperation_checkbox(PREFIX_URL, CHECK = 'check', NOM_HIDDEN = 'nombre
         // Redirection au tableau de bord
         setTimeout(function(){
             window.location.href = data;
-        }, 5000);
+        }, 2000);
     };
 
     const traitement_echec = function (erreur) {

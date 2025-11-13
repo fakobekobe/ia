@@ -43,7 +43,7 @@ class TraitementEvaluation extends TraitementAbstrait
         $objet['duree'] = ($donnees[0])->getDuree();
         $objet['bareme'] = ($donnees[0])->getBareme();
         $objet['date'] = ($donnees[0])->getDateHTML();
-        $objet['dateFin'] = ($donnees[0])->getDateHTML();
+        $objet['dateFin'] = ($donnees[0])->getDateFinHTML();
         
         return $objet;
     }

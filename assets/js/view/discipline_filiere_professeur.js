@@ -1,7 +1,7 @@
 // Les variables locales
 let P_URL = 'discipline-filiere-professeur', 
 NOM_FORM = "discipline_filiere_professeur_", 
-texteTitre = 'Ajouter une discipline par filière par professeur';
+texteTitre = 'Ajouter une discipline par professeur';
 const URL_SELECT = "discipline-filiere";
 const PLACEHOLDER = "Discipline",
     LABEL_SELECT = ['filiere', 'professeur'];
@@ -19,7 +19,7 @@ action_liste(P_URL);
 action_supprimer(P_URL);
 
 // Exécution de la fonction de l'action check
-action_check(P_URL, NOM_FORM, "Modifier une discipline par filière par professeur", check_select, LABEL_SELECT); // A modifier *******
+action_check(P_URL, NOM_FORM, "Modifier une discipline par professeur", check_select, LABEL_SELECT); // A modifier *******
 
 // On exécute le traitement du bouton de fermeture
 fermer_formulaire();

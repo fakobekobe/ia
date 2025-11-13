@@ -104,7 +104,7 @@ class EvaluationRepository extends ServiceEntityRepository
         $anneeCourante = $this->findAnneeAcademique();
 
         return $this->createQueryBuilder(alias: 'x')
-            ->select(['x.id', "CONCAT(DATE_FORMAT(x.date, '%d/%m/%Y'), ' - Durée : ', x.duree, ' minutes - Barème : /', x.bareme) as libelle"])
+            ->select(['x.id', "CONCAT('Du ', DATE_FORMAT(x.date, '%d/%m/%Y'), ' au ', DATE_FORMAT(x.dateFin, '%d/%m/%Y'),' - Durée : ', x.duree, ' minutes - Barème : /', x.bareme) as libelle"])
             ->andWhere('x.typeevaluation = :id_typeevaluation AND x.disciplinefiliere = :id_disciplinefiliere AND x.periodeacademique = :id_periodeacademique AND x.classe = :id_classe AND x.anneeacademique = :id_anneecourante')
             ->setParameters(parameters: new ArrayCollection(elements: [
                 new Parameter(name: 'id_typeevaluation', value: $id[0]),

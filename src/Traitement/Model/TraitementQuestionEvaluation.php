@@ -84,8 +84,8 @@ class TraitementQuestionEvaluation extends TraitementAbstrait
             $cycle . $separateur . 
             $periode . $separateur . 
             $filiere . $separateur . 
-            $discipline . $separateur .
             $classe . $separateur .
+            $discipline . $separateur .
             $type . $separateur .
             $evaluation . $separateur .
             $question . $separateur .
