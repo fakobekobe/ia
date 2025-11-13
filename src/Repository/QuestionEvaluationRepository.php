@@ -7,7 +7,7 @@ use App\Entity\Evaluation;
 use App\Entity\Questionnaire;
 use App\Entity\Ordre;
 use App\Entity\Inscription;
-//use App\Entity\Reponse;
+use App\Entity\Reponse;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\AnneeAcademique;
@@ -181,8 +181,9 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
         return $this->getRepository()->findOneBy(['id' => $id_proposition]);
     }
 
-    // public function getNewReponse() : Reponse
-    // {
-    //     return new Reponse;
-    // }
+    public function getNewReponse() : Reponse
+    {
+        return new Reponse;
+    }
+    
 }

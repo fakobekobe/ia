@@ -124,5 +124,10 @@ class EvaluationRepository extends ServiceEntityRepository
         $this->setRepository(repository: new InscriptionRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['eleve' => $id_eleve, 'anneeAcademique' => $this->findAnneeAcademique()->getId()]);
     }
-
+    
+    public function findListeReponsesByEvaluationByInscription(int $id_evaluation, int $id_inscription): array
+    {
+        $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
+        return $this->getRepository()->findListeReponsesByEvaluationByInscription(id_evaluation: $id_evaluation, id_inscription: $id_inscription);
+    }
 }

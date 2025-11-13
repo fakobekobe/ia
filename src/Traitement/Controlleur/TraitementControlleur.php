@@ -5,6 +5,7 @@ namespace App\Traitement\Controlleur;
 use App\Entity\Classe;
 use App\Entity\Cours;
 use App\Entity\DisciplineFiliere;
+use DateTime;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -414,11 +415,23 @@ class TraitementControlleur
         ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
 
         // On récupère l'id de l'inscrit
-        $id_classe = (($donnees[0])->findInscription($donnees[1]))->getClasse()->getId() ;
+        $inscription = ($donnees[0])->findInscription($donnees[1]);
+        $id_classe = $inscription->getClasse()->getId() ;
 
         // On récupère la liste des objets
         $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "ASC"]);
         
+        // On récupère que les évaluations dans lesquelles l'élève n'a pas encore composé
+        $liste_evaluation = [];
+        foreach($liste as $evaluation)
+        {
+            if(!($donnees[0])->findListeReponsesByEvaluationByInscription(id_evaluation: $evaluation->getId(), id_inscription: $inscription->getId()))
+            {
+                $liste_evaluation[] = $evaluation;
+            }
+        }
+
+
         function chaine_data(array $donnees): string
         {        
             $tab = "";
@@ -432,13 +445,26 @@ class TraitementControlleur
                 $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplinefiliere()->getDiscipline()->getNom()));
                 $type = ucfirst(string: htmlspecialchars(string: $data->getTypeevaluation()->getType()));
                 
+                $dateDebut = $data->getDateAffichage();
+                $dateFin = $data->getDateFinAffichage();
+                $dateEnCours = (new DateTime())->format(format: 'd/m/Y');
+                
+                $lien = "";
+
+                if($dateEnCours >= $dateDebut and $dateEnCours <= $dateFin)
+                {
+                    $lien = lien_a(id: $data->getId());
+                }else{
+                    $lien = lien_a_inactif();
+                }
+
                 $i++;
                 $v = ($i != $nb) ? '!x!':'';
                 $tab .=  $i . $separateur . 
                 $evaluation . $separateur . 
                 $type . $separateur . 
                 $discipline . $separateur . 
-                lien_a(id: $data->getId()) . $v;
+                $lien . $v;
             }
 
             return $tab;
@@ -457,11 +483,20 @@ class TraitementControlleur
 HTML;
     }
 
+    function lien_a_inactif(): string
+        {
+            return <<<HTML
+            <div class="d-sm-inline-flex">
+                <button class="btn btn-danger btn-block" title="Composer"><i class="typcn typcn-edit"></i></button>
+            </div>
+HTML;
+    }
+
         if($liste)
         {
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
-                'html' => chaine_data(donnees: $liste)
+                'html' => chaine_data(donnees: $liste_evaluation)
             ]);
         }else{
             return new JsonResponse(data: [

@@ -4,18 +4,19 @@ let decompte = $('#decompte'),
     id_temps = 0,
     P_URL = 'question-evaluation/resultat';
 
-function decompteur()
+function decompteur(BTN_TERMINER = 'terminer')
 {
     temps -= 1;
     decompte.text(temps);
 
     if(temps == 0) 
     {
-        clearTimeout(id_temps);
+        let terminer = $('#' + BTN_TERMINER);
+        terminer.trigger('click');
     };
 }
 
-//id_temps = setInterval(decompteur, 1000); // 60000 = 1 minute
+id_temps = setInterval(decompteur, 60000); // 60000 = 1 minute
 
 // Gestion du bouton treminer
 function terminer_composition(_URL, ID_TIMER, BTN_TERMINER = 'terminer')
@@ -25,10 +26,10 @@ function terminer_composition(_URL, ID_TIMER, BTN_TERMINER = 'terminer')
     terminer.on('click', function(e){
         clearTimeout(ID_TIMER);
         Swal.fire({
-            title: "Succès",
+            title: "Félicitations",
             text: "Fin de la composition",
             icon: "success",
-            timer: 5000
+            timer: 20000
         });
 
         recuperation_checkbox(_URL);
@@ -78,8 +79,6 @@ function recuperation_checkbox(PREFIX_URL, CHECK = 'check', TEXT = 'texte', NOM_
     function traitementJson(data) {
         switch (data.code) {
             case 'SUCCES':
-                console.log(data.data);
-                return;
                 traitement_succes(data.data);
                 break;
 

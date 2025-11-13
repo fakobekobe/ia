@@ -143,11 +143,9 @@ final class QuestionEvaluationController extends AbstractController
 
     #[Route(path:'/resultat', name: self::PREFIX_NAME . "_resultat", methods: ["POST"])]
     public function resultat(Request $request): Response
-    {
+    {        
         // Les variables
         $cpt = 0;
-        $donnees = [];
-
         $data = $request->request->all();
         $id_evaluation = $data['id'];
 
@@ -165,27 +163,46 @@ final class QuestionEvaluationController extends AbstractController
             if(!empty($data['choix'. $cpt]))
             {
                 foreach($data['choix'. $cpt] as $choix){
-                    // On enregistre la réponse
-                    $donnees[] = $choix;
+                    // On enregistre la réponse pour les QCM
+                    $reponse = $this->repository->getNewReponse();
+                    $reponse->setInscription(inscription: $inscription);
+                    $reponse->setQuestionnaireEvaluation(questionnaireEvaluation: $this->repository->findOneBy(criteria: ['id' => $question['id_question_evaluation']]));
+                    $reponse->setProposition(proposition: $this->repository->getProposition(id_proposition: $choix));
+                    $reponse->setNote(note: 0);
+
+                    $this->em->persist(object: $reponse);
+                    $this->em->flush();
                 }
             }else{
-                if(!empty($data['texte'. $cpt]))
+                if(!empty($data['texte'. $cpt]) and trim(string: $data['texte'. $cpt]))
                 {
-                    $donnees[] = $data['texte'. $cpt];
+                    //On enregistre la réponse pour le TEXTE
+                    $reponse = $this->repository->getNewReponse();
+                    $reponse->setInscription(inscription: $inscription);
+                    $reponse->setQuestionnaireEvaluation(questionnaireEvaluation: $this->repository->findOneBy(criteria: ['id' => $question['id_question_evaluation']]));
+                    $reponse->setContenu(contenu: $data['texte'. $cpt]);
+                    $reponse->setNote(note: 0);
+
+                    $this->em->persist(object: $reponse);
+                    $this->em->flush();
+                }else{
+                    // Pas de réponse
+                    $reponse = $this->repository->getNewReponse();
+                    $reponse->setInscription(inscription: $inscription);
+                    $reponse->setQuestionnaireEvaluation(questionnaireEvaluation: $this->repository->findOneBy(criteria: ['id' => $question['id_question_evaluation']]));
+                    $reponse->setNote(note: 0);
+
+                    $this->em->persist(object: $reponse);
+                    $this->em->flush();
                 }
             }
 
-            // $donnees[] = [
-            //     'id_question_evaluation' => $question['id_question_evaluation'],
-            //     'question' => $question['question'],
-            //     'id_type_questionnaire' => (int)$question['id_type_questionnaire'],
-            // ];
             $cpt++;
         }
-
-        $path_tableaudebord = '/tableaudebord';
-        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $donnees]);
-        //return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path_tableaudebord]);
+    
+        $path_tableaudebord = '/tableaudebord'; // Path de la redirection
+        
+        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path_tableaudebord]);
     }
 
 }
