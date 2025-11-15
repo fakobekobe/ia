@@ -34,4 +34,19 @@ class ReponseRepository extends ServiceEntityRepository
         ;
     }
 
+    public function findListeReponsesByQuestionnaireByInscription(int $id_questionnaire, int $id_inscription): array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->leftJoin('x.questionnaireEvaluation', 'q')
+            ->andWhere('q.questionnaire = :id_questionnaire AND x.inscription = :id_inscription')
+            ->setParameters(parameters: new ArrayCollection([
+                new Parameter(name: 'id_questionnaire', value: $id_questionnaire),
+                new Parameter(name: 'id_inscription', value: $id_inscription),
+            ]))
+            ->orderBy(sort: 'x.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
 }

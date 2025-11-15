@@ -47,4 +47,16 @@ class CorrectionRepository extends ServiceEntityRepository
         return $this->findOneBy(criteria: ['proposition' => $id]) ? true : false;
     }
 
+    public function findListeCorrectionsByQuestionnaire(int $id_questionnaire): array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->leftJoin('x.proposition', 'p')
+            ->andWhere('p.questionnaire = :id_questionnaire')
+            ->setParameter(key: 'id_questionnaire', value: $id_questionnaire)
+            ->orderBy(sort: 'x.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
 }

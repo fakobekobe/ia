@@ -163,6 +163,20 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
         ;
     }
 
+    public function getQuestionnaires(int $id_evaluation): array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['q.id as id_questionnaire', 't.id as id_type_questionnaire'])
+            ->leftJoin('x.questionnaire', 'q')
+            ->leftJoin('q.typequestionnaire', 't')
+            ->andWhere('x.evaluation = :id_evaluation')
+            ->setParameter('id_evaluation', $id_evaluation)
+            ->orderBy(sort: 'q.id', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
     public function getListePropositions(int $id_questionnaire) : array
     {
         $this->setRepository(repository: new PropositionRepository(registry: $this->registry));

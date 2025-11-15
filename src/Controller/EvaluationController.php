@@ -178,4 +178,26 @@ final class EvaluationController extends AbstractController
         $id_anneecourante = 1;// a modifier
         return $this->controlleur->liste_courante($this->repository, $id_user, $id_anneecourante);
     }
+
+    //----------------- GESTION DES RESULTATS DES INSCRITS -----------------------------
+    #[Route(path: "/resultat", name: self::PREFIX_NAME . "_resultat", methods: ["GET"])]
+    public function resultat(Request $request): Response
+    {
+        /**
+         * Cette méthode du controller permet l'affichage de la page liste
+         */
+        return $this->render(view: 'evaluation/resultat.html.twig', parameters: []);
+    }
+
+    #[Route(path: "/resultat/liste", name: self::PREFIX_NAME . "_liste_resultat", methods: ["GET"])]
+    public function listeresultat(Request $request): Response
+    {
+        /**
+         * Cette fonction liste du controller permet la gestion du retour de la liste des objets
+         */
+        $id_user = $this->getUser()->getId();
+        $id_anneecourante = 1;// a modifier
+        return $this->controlleur->liste_resultat($this->repository, $id_user, $id_anneecourante, $this->em);
+    }
+    
 }

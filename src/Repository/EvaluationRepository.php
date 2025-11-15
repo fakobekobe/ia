@@ -130,4 +130,22 @@ class EvaluationRepository extends ServiceEntityRepository
         $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
         return $this->getRepository()->findListeReponsesByEvaluationByInscription(id_evaluation: $id_evaluation, id_inscription: $id_inscription);
     }
+
+    public function getQuestionnaires(int $id_evaluation): array
+    {
+        $this->setRepository(repository: new QuestionEvaluationRepository(registry: $this->registry));
+        return $this->getRepository()->getQuestionnaires(id_evaluation: $id_evaluation);
+    }
+
+    public function findListeReponsesByQuestionnaireByInscription(int $id_questionnaire, int $id_inscription): array
+    {
+        $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
+        return $this->getRepository()->findListeReponsesByQuestionnaireByInscription(id_questionnaire: $id_questionnaire, id_inscription: $id_inscription);
+    }
+
+    public function findListeCorrectionsByQuestionnaire(int $id_questionnaire): array
+    {
+        $this->setRepository(repository: new CorrectionRepository(registry: $this->registry));
+        return $this->getRepository()->findListeCorrectionsByQuestionnaire(id_questionnaire: $id_questionnaire);
+    }
 }

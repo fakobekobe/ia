@@ -72,8 +72,9 @@
                           <li class="nav-item"> <a class="nav-link" href="{{ path('app_questionnaire') }}">Questionnaire</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{{ path('app_question_evaluation') }}">Epreuve</a></li>
                         {% elseif (app.user|nom_classe == 'eleve') %}
-                          <li class="nav-item"> <a class="nav-link" href="{{ path('app_evaluation_courante') }}">Evaluation</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{{ path('app_cours_classe_disponible') }}">Cours</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{{ path('app_evaluation_courante') }}">Evaluation</a></li>
+                          <li class="nav-item"> <a class="nav-link" href="{{ path('app_evaluation_resultat') }}">Résultat</a></li>
                         {% else %}
                           <li class="nav-item"> <a class="nav-link" href="{{ path('app_cours') }}">Cours</a></li>
                           <li class="nav-item"> <a class="nav-link" href="{{ path('app_cours_classe') }}">Cours par classe</a></li>

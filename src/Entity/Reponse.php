@@ -29,8 +29,7 @@ class Reponse
     private ?string $contenu = null;
 
     #[ORM\Column(options:['default' => 0])]
-    private ?int $note = null;
-
+    private ?float $note = null;
     public function getId(): ?int
     {
         return $this->id;
@@ -84,15 +83,16 @@ class Reponse
         return $this;
     }
 
-    public function getNote(): ?int
+    public function getNote(): ?float
     {
         return $this->note;
     }
 
-    public function setNote(int $note): static
+    public function setNote(float $note): static
     {
         $this->note = $note;
 
         return $this;
     }
+
 }

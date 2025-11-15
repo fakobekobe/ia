@@ -492,7 +492,7 @@ HTML;
 HTML;
     }
 
-        if($liste)
+        if($liste_evaluation)
         {
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
@@ -548,6 +548,150 @@ HTML;
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
                 'html' => chaine_data_2(donnees: $liste)
+            ]);
+        }else{
+            return new JsonResponse(data: [
+                'code' => 'ECHEC',
+            ]);
+        }
+        
+    }
+
+    public function liste_resultat(mixed ...$donnees): Response
+    {
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
+
+        // On récupère l'id de l'inscrit
+        $inscription = ($donnees[0])->findInscription($donnees[1]);
+        $id_classe = $inscription->getClasse()->getId() ;
+
+        // On récupère la liste des objets
+        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "ASC"]);
+        
+        // On récupère que les évaluations dans lesquelles l'élève n'a pas encore composé
+        $liste_questionnaires = [];
+        $liste_correction = [];
+        $liste_reponses = [];
+        $liste_evaluations = [];
+        $note = 0;
+        $somme_note = 0;
+        $nb_reponse = 0;
+        $id_type_questionnaire = 1; // A modifier par la valeur venant de la configuration
+        $reponse = [];
+        $cpt = 0;
+        $date_du_jour = (new DateTime)->format('d/m/Y');
+
+        foreach($liste as $evaluation)
+        {
+            $somme_note = 0;
+
+            $reponse = ($donnees[0])->findListeReponsesByEvaluationByInscription(id_evaluation: $evaluation->getId(), id_inscription: $inscription->getId());
+            if($reponse)
+            {
+                // On vérifie si la période d'affichage est arrivée
+                // if($date_du_jour <= $evaluation->getDateFinAffichage())
+                // {
+                //     continue;
+                // }
+
+                $liste_questionnaires = ($donnees[0])->getQuestionnaires(id_evaluation: $evaluation->getId());
+                
+                $nb_questionnaire = count(value: $liste_questionnaires);
+                $note = $evaluation->getBareme() / $nb_questionnaire;
+                $note = round(num: $note, precision: 2);
+
+                foreach($liste_questionnaires as $questionnaire)
+                {
+                    $liste_reponses = ($donnees[0])->findListeReponsesByQuestionnaireByInscription($questionnaire['id_questionnaire'], id_inscription: $inscription->getId());
+
+                    if($questionnaire['id_type_questionnaire'] != $id_type_questionnaire)
+                    {
+                        $somme_note += ($liste_reponses[0])->getNote();
+                        continue; // On passe au questionnaire suivant
+                    }
+                    
+                    $liste_correction = ($donnees[0])->findListeCorrectionsByQuestionnaire($questionnaire['id_questionnaire']);
+                    $nb_reponse = count(value: $liste_reponses);
+
+                    if($nb_reponse > 1)
+                    {
+                        $note /= $nb_reponse;
+                        $note = round(num: $note, precision: 2);
+                    }
+
+                    foreach($liste_reponses as $reponse)
+                    {
+                        foreach($liste_correction as $correction)
+                        {
+                            if($reponse->getProposition()->getId() == $correction->getProposition()->getId())
+                            {
+                                // On modifie la réponse pour ajouter la note
+                                $reponse->setNote($note);
+                                ($donnees[3])->flush();
+
+                                $somme_note += $note;
+                            }
+                        }
+                    }
+                }
+
+                //On ajoute les données dans le tableau
+                $liste_evaluations[$cpt]['evaluation'] = $evaluation;
+                $liste_evaluations[$cpt]['note'] = $somme_note;
+                $cpt++;
+            }
+        }
+
+        function chaine_data(array $donnees): string
+        {        
+            $tab = "";
+            $i = 0;
+            $separateur = ';x;';
+            $nb = count(value: $donnees); 
+
+            foreach($donnees as $data)
+            {
+                $evaluation = htmlspecialchars(string: ($data['evaluation'])->getDescription());
+                $discipline = ucfirst(string: htmlspecialchars(string: ($data['evaluation'])->getDisciplinefiliere()->getDiscipline()->getNom()));
+                $type = ucfirst(string: htmlspecialchars(string: ($data['evaluation'])->getTypeevaluation()->getType()));
+                $note = $data['note'];
+
+                $i++;
+                $v = ($i != $nb) ? '!x!':'';
+                $tab .=  $i . $separateur . 
+                $evaluation . $separateur . 
+                $type . $separateur . 
+                $discipline . $separateur . 
+                $note . $separateur . 
+                lien_a(id: ($data['evaluation'])->getId()) . $v;
+            }
+
+            return $tab;
+        }
+
+        function lien_a(int $id): string
+        {
+            $crftoken = "{{ csrf_token('_auth$id') }}";
+            return <<<HTML
+        <div class="d-sm-inline-flex">
+            <form method="POST" action="/question-evaluation/copie/$id" class="mr-3">
+                <button class="btn btn-success btn-block" title="Copie"><i class="typcn typcn-pen"></i></button>
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="$crftoken">
+            </form>
+            <form method="POST" action="/question-evaluation/correction/$id">
+                <button class="btn btn-danger btn-block" title="Correction"><i class="typcn typcn-upload"></i></button>
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="$crftoken">
+            </form>
+        </div>
+HTML;
+    }
+
+        if($liste)
+        {
+            return new JsonResponse(data: [
+                'code' => 'SUCCES',
+                'html' => chaine_data(donnees: $liste_evaluations)
             ]);
         }else{
             return new JsonResponse(data: [
