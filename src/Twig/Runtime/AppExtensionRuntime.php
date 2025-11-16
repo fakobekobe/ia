@@ -83,5 +83,27 @@ HTML;
         't','u','v','w','x','y','z'];
     return $data[$key];
   }
+
+  public function get_contenu(array $liste, string $contenu) : string
+  {
+    $retour = "";
+    foreach($liste['question'] as $data)
+    {
+      foreach($liste['question'] as $key => $valeur)
+      {
+        if($valeur == $contenu) 
+        {
+          $retour = $liste['reponse'][$key];
+          break;
+        }
+      }
+      if(trim(string: $retour))
+      {
+        break;
+      }
+    }
+
+    return $retour;
+  }
   
 }

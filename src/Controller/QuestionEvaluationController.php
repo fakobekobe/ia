@@ -205,4 +205,115 @@ final class QuestionEvaluationController extends AbstractController
         return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path_tableaudebord]);
     }
 
+    #[Route(path:'/copie/{id}', name: self::PREFIX_NAME . "_copie", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function copie(Request $request, int $id, CsrfTokenManagerInterface $csrfTokenManagerInterface): Response
+    {
+        if(!$this->isCsrfTokenValid("_auth$id", $csrfTokenManagerInterface->getToken("_auth$id")->getValue()))
+        {
+            $this->redirectToRoute(route: 'app_evaluation_resultat');
+        }
+
+        // Les variables
+        $liste_propositions = [];
+        $donnees = [];
+        $liste_id_reponses = [];
+        $liste_questionnaires = [];
+        $liste_reponses = [];
+        $cpt = 0;
+        $id_annee_academique = 1;
+
+        $inscription = $this->repository->getInscription(id_user: $this->getUser()->getId(), id_annee_academique: $id_annee_academique);
+
+        // La liste des QuestionnaireEvaluation
+        $questionnaireEvaluation = $this->repository->findListeQuestionnaires(id_evaluation: $id);
+
+        // On récupère la liste des propositions par questionnaire
+        foreach($questionnaireEvaluation as $question){
+            $liste_propositions = $this->repository->getListePropositions(id_questionnaire: $question['id_questionnaire']);
+            $donnees[] = [
+                'id_question_evaluation' => $question['id_question_evaluation'],
+                'question' => $question['question'],
+                'id_type_questionnaire' => (int)$question['id_type_questionnaire'],
+                'proposition' => $liste_propositions,
+            ];
+
+            $liste_reponses = $this->repository->findListeReponsesByQuestionnaireByInscription(id_questionnaire: $question['id_questionnaire'], id_inscription: $inscription->getId());
+
+            // On ajoute les id des propositions
+            if($liste_propositions)
+            {
+                foreach($liste_reponses as $r)
+                {
+                    $liste_id_reponses[] = $r->getProposition()->getId();
+                }                
+            }else{
+                $liste_questionnaires['question'][] = $question['question'];
+                $liste_questionnaires['reponse'][] = ($liste_reponses[0])->getContenu();
+            }
+            $cpt++;
+        }
+
+        // On récupère l'évaluation
+        $evaluation = $this->repository->findEvaluation(id: $id);
+        return $this->render(view: 'question_evaluation/copie.html.twig', parameters: [
+            'evaluation' => $evaluation,
+            'data' => $donnees,
+            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
+            'liste_id_reponses' => $liste_id_reponses,
+            'liste_questionnaires' => $liste_questionnaires,
+        ]);
+    }
+
+        #[Route(path:'/correction/{id}', name: self::PREFIX_NAME . "_correction", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function correction(Request $request, int $id, CsrfTokenManagerInterface $csrfTokenManagerInterface): Response
+    {
+        if(!$this->isCsrfTokenValid("_auth$id", $csrfTokenManagerInterface->getToken("_auth$id")->getValue()))
+        {
+            $this->redirectToRoute(route: 'app_evaluation_resultat');
+        }
+
+        // Les variables
+        $liste_propositions = [];
+        $donnees = [];
+        $liste_id_reponses = [];
+        $liste_reponses = [];
+        $liste_questionnaires['question'][] = [];
+        $liste_questionnaires['reponse'][] = [];
+
+        // La liste des QuestionnaireEvaluation
+        $questionnaireEvaluation = $this->repository->findListeQuestionnaires(id_evaluation: $id);
+
+        // On récupère la liste des propositions par questionnaire
+        foreach($questionnaireEvaluation as $question){
+            $liste_propositions = $this->repository->getListePropositions(id_questionnaire: $question['id_questionnaire']);
+            $donnees[] = [
+                'id_question_evaluation' => $question['id_question_evaluation'],
+                'question' => $question['question'],
+                'id_type_questionnaire' => (int)$question['id_type_questionnaire'],
+                'proposition' => $liste_propositions,
+            ];
+
+            $liste_reponses = $this->repository->findListeCorrectionsByQuestionnaire(id_questionnaire: $question['id_questionnaire']);
+
+            // On ajoute les id des propositions
+            if($liste_propositions)
+            {
+                foreach($liste_reponses as $r)
+                {
+                    $liste_id_reponses[] = $r->getProposition()->getId();
+                }                
+            }
+        }
+
+        // On récupère l'évaluation
+        $evaluation = $this->repository->findEvaluation(id: $id);
+        return $this->render(view: 'question_evaluation/copie.html.twig', parameters: [
+            'evaluation' => $evaluation,
+            'data' => $donnees,
+            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
+            'liste_id_reponses' => $liste_id_reponses,
+            'liste_questionnaires' => $liste_questionnaires,
+        ]);
+    }
+
 }

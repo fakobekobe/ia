@@ -199,5 +199,18 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
     {
         return new Reponse;
     }
+
+    public function findListeReponsesByQuestionnaireByInscription(int $id_questionnaire, int $id_inscription): array
+    {
+        $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
+        return $this->getRepository()->findListeReponsesByQuestionnaireByInscription(id_questionnaire: $id_questionnaire, id_inscription: $id_inscription);
+    }
+
+    
+    public function findListeCorrectionsByQuestionnaire(int $id_questionnaire): array
+    {
+        $this->setRepository(repository: new CorrectionRepository(registry: $this->registry));
+        return $this->getRepository()->findListeCorrectionsByQuestionnaire(id_questionnaire: $id_questionnaire);
+    }
     
 }
