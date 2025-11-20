@@ -228,6 +228,43 @@ class TraitementControlleur
         return ($repository->getTraitement())->actionAjouter($id);
     }
 
+    public function ajouter_configuration(
+        Request $request,
+        ServiceEntityRepository $repository,
+        EntityManagerInterface $em,
+        string $typeForm,
+        mixed ...$donnees,
+    ): array {
+        $objet = $repository->new();
+        $form = $this->formFactory->create(type: $typeForm, data: $objet, options: [
+            'attr' => ['id' => $donnees['donnees'][0]], //$donnees['donnees'][0] = idForm = form_type
+        ]);
+
+        $form->handleRequest(request: $request);
+        $retour['form'] = $form;
+
+        if ($form->isSubmitted()) {
+            
+            $objet = $form->getData();
+            $estValide = true;
+            if($objet->getDenomination() === null OR $objet->getSigle() === null)
+            {
+                $estValide = false;
+            }
+            $objet = ($request->request->all())['configuration'];
+
+            // Initialisation du traitement
+            $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);          
+
+            // Appel et récupération des données de la méthode du traitement
+            $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $objet);
+        } else {
+            $retour['reponse'] = null;
+        }
+
+        return $retour;
+    }
+
     public function index_inscription(
         Request $request,
         ServiceEntityRepository $repository,
