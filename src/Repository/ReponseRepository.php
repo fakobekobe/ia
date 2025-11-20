@@ -48,5 +48,39 @@ class ReponseRepository extends ServiceEntityRepository
             ->getResult()
         ;
     }
+    
+    public function findEvaluationEleve(int $id_evaluation): array
+    {
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['DISTINCT(ev.id) as id_evaluation', 'i.id as id_inscription', 'e.matricule', "CONCAT(e.nom, ' ' ,e.prenoms) as nomComplet"])
+            ->leftJoin('x.questionnaireEvaluation', 'q')
+            ->leftJoin('q.evaluation', 'ev')
+            ->leftJoin('x.inscription', 'i')
+            ->leftJoin('i.eleve', 'e')
+            ->andWhere('ev.id = :id_evaluation')
+            ->setParameter(key: 'id_evaluation', value: $id_evaluation)
+            ->orderBy(sort: 'e.nom', order: 'ASC')
+            //->orderBy(sort: 'e.prenoms', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    public function findSommeNoteByEvaluationInscription(int $id_evaluation, int $id_inscription): float
+    {
+        $retour = $this->createQueryBuilder(alias: 'x')
+            ->select(['SUM(x.note) as note'])
+            ->leftJoin('x.questionnaireEvaluation', 'q')
+            ->andWhere('q.evaluation = :id_evaluation AND x.inscription = :id_inscription')
+            ->setParameters(new ArrayCollection([
+                new Parameter(name: 'id_evaluation', value: $id_evaluation),
+                new Parameter(name: 'id_inscription', value: $id_inscription),
+            ]))
+            ->getQuery()
+            ->getResult()
+        ;
+
+        return $retour[0]['note'] ?? 0;
+    }
 
 }

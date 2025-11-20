@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Corriger copie' %}
+
+{% block body %}
+	<div class="content-wrapper">
+		<div class="row pb-3">
+			<div class="col-md-6">
+				<h5 class="mb-0 font-weight-bold">
+					{{evaluation.getTypeevaluation().getType()}}
+					du
+					{{evaluation.getDateAffichage()}}
+					au
+					{{evaluation.getDateFinAffichage()}}
+				</h5>
+				<h5 class="mb-0 font-weight-bold">
+					Barème : /
+					{{evaluation.getBareme()}}
+				</h5>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-12 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="mb-3" style="text-decoration: underline;">QUESTIONS</h4>
+						</div>
+
+						<!-- Début des questions -->
+						<input type="hidden" id="nombre_question" value="{{data|length}}">
+
+						<div>
+							
+							{% for i, d in data %}
+								<div class="row mb-3">
+									<div class="col-md-12">
+										<h5>{{loop.index}}&#41;
+											{{d.question}}</h5>
+										<div class="input-group w-25 mb-3">
+											<div class="input-group-text" id="btnGroupAddon">Note</div>
+											<input type="number" step="0.1" min="0" name="note{{i}}" id="note{{i}}" class="form-control" aria-describedby="btnGroupAddon">
+											<input type="hidden" id="ide{{i}}" value="{{id_reponses[i]}}">											
+										</div>
+									</div>
+									<div class="row ml-3">
+
+										{% if (d.id_type_questionnaire == id_type_questionnaire) %}
+
+											{% for p in d.proposition %}
+												{% if (p.id in liste_id_reponses) %}
+													{% set checked = "checked" %}
+												{% else %}
+													{% set checked = "" %}
+												{% endif %}
+												<div class="col-md- mr-3">											
+													<div class="d-flex">
+														{{puce_alphabet(loop.index0)}}&#41;
+														{{p.contenu}}
+														<div class="custom-control custom-checkbox small ml-2">
+															<input type="checkbox" class="custom-control-input check{{i}}" name="check{{i}}{{loop.index}}" id="check{{i}}{{loop.index}}" value="{{p.id}}" {{checked}}>
+															<label class="custom-control-label" for="check{{i}}{{loop.index}}"></label>
+														</div>
+													</div>
+												</div>
+											{% endfor %}
+
+										{% else %}
+											<div class="col-md-12">
+												<textarea class="form-control" 
+													rows = "5"
+													cols = "100%">
+													{{get_contenu(liste_questionnaires, d.question)}}
+												</textarea>
+											</div>
+										{% endif %}
+										
+									</div>
+								</div>
+							{% endfor %}
+						</div>
+						<!-- Fin des questions -->
+
+					</div>
+					<div class="card-footer row justify-content-center">
+						<div class="col-md-6">
+							<button id="terminer" type="button" class="btn btn-danger h1 btn-block">VALIDER</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/view/corriger.js') }}"></script>
+{% endblock %}

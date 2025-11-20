@@ -12,6 +12,7 @@ use App\Repository\EvaluationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\EvaluationType;
+use App\Form\CorrectionType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 
 #[Route(path:'/evaluation')]
@@ -198,6 +199,28 @@ final class EvaluationController extends AbstractController
         $id_user = $this->getUser()->getId();
         $id_anneecourante = 1;// a modifier
         return $this->controlleur->liste_resultat($this->repository, $id_user, $id_anneecourante, $this->em);
+    }
+
+    //------------------- GESTION DE LA CORRECTION DES EVALUATIONS ------------------------
+    #[Route(path: '/correction', name: self::PREFIX_NAME . "_correction", methods: ['GET', 'POST'])]
+    public function correction(Request $request): Response
+    {
+        $contenu = $this->controlleur->ajouter_correction_evaluation(
+            request: $request, 
+            repository: $this->repository, 
+            typeForm: CorrectionType::class,
+            donnees: ['form_type']
+        );
+
+        if($contenu['reponse'] instanceof Response)
+        {
+            return $contenu['reponse'];
+        }else{
+            return $this->render(view: 'evaluation/correction.html.twig', parameters: [
+                'form' => $contenu['form']->createView(),
+            ]);
+        }
+        
     }
     
 }

@@ -119,6 +119,24 @@ class EvaluationRepository extends ServiceEntityRepository
         ;
     }
 
+    public function findEvaluationsByPeriodeClasseAnneeAcademique(array $id) : array
+    {
+        $anneeCourante = $this->findAnneeAcademique();
+
+        return $this->createQueryBuilder(alias: 'x')
+            ->select(['x.id', "CONCAT('Du ', DATE_FORMAT(x.date, '%d/%m/%Y'), ' au ', DATE_FORMAT(x.dateFin, '%d/%m/%Y'),' - Durée : ', x.duree, ' minutes - Barème : /', x.bareme) as libelle"])
+            ->andWhere('x.periodeacademique = :id_periodeacademique AND x.classe = :id_classe AND x.anneeacademique = :id_anneecourante')
+            ->setParameters(parameters: new ArrayCollection(elements: [
+                new Parameter(name: 'id_periodeacademique', value: $id[0]),
+                new Parameter(name: 'id_classe', value: $id[1]),
+                new Parameter(name: 'id_anneecourante', value: $anneeCourante),
+            ]))
+            ->orderBy(sort: 'x.date', order: 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
     public function findInscription(int $id_eleve) : ?Inscription
     {
         $this->setRepository(repository: new InscriptionRepository(registry: $this->registry));
@@ -147,5 +165,17 @@ class EvaluationRepository extends ServiceEntityRepository
     {
         $this->setRepository(repository: new CorrectionRepository(registry: $this->registry));
         return $this->getRepository()->findListeCorrectionsByQuestionnaire(id_questionnaire: $id_questionnaire);
+    }
+    
+    public function findEvaluationEleve(int $id): array
+    {
+        $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
+        return $this->getRepository()->findEvaluationEleve(id_evaluation: $id);
+    }
+    
+    public function findSommeNoteByEvaluationInscription(int $id_evaluation, int $id_inscription): float
+    {
+        $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
+        return $this->getRepository()->findSommeNoteByEvaluationInscription(id_evaluation: $id_evaluation, id_inscription: $id_inscription);
     }
 }

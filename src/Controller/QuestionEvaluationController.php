@@ -264,7 +264,7 @@ final class QuestionEvaluationController extends AbstractController
         ]);
     }
 
-        #[Route(path:'/correction/{id}', name: self::PREFIX_NAME . "_correction", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    #[Route(path:'/correction/{id}', name: self::PREFIX_NAME . "_correction", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
     public function correction(Request $request, int $id, CsrfTokenManagerInterface $csrfTokenManagerInterface): Response
     {
         if(!$this->isCsrfTokenValid("_auth$id", $csrfTokenManagerInterface->getToken("_auth$id")->getValue()))
@@ -314,6 +314,87 @@ final class QuestionEvaluationController extends AbstractController
             'liste_id_reponses' => $liste_id_reponses,
             'liste_questionnaires' => $liste_questionnaires,
         ]);
+    }
+
+    #[Route(path:'/corriger/{id_evaluation}/{id_inscription}', name: self::PREFIX_NAME . "_corriger", methods: ["POST"], requirements: ['id_evaluation' => '[0-9]+', 'id_inscription' => '[0-9]+'])]
+    public function corriger(Request $request, int $id_evaluation, int $id_inscription, CsrfTokenManagerInterface $csrfTokenManagerInterface): Response
+    {
+        if(!$this->isCsrfTokenValid("_auth$id_evaluation", $csrfTokenManagerInterface->getToken("_auth$id_evaluation")->getValue()))
+        {
+            $this->redirectToRoute(route: 'app_evaluation_correction');
+        }
+
+        // Les variables
+        $liste_propositions = [];
+        $donnees = [];
+        $liste_id_reponses = [];
+        $id_reponses = [];
+        $liste_questionnaires = [];
+        $liste_reponses = [];
+        $cpt = 0;
+
+        // La liste des QuestionnaireEvaluation
+        $questionnaireEvaluation = $this->repository->findListeQuestionnaires(id_evaluation: $id_evaluation);
+
+        // On récupère la liste des propositions par questionnaire
+        foreach($questionnaireEvaluation as $question){
+            $liste_propositions = $this->repository->getListePropositions(id_questionnaire: $question['id_questionnaire']);
+            $donnees[] = [
+                'id_question_evaluation' => $question['id_question_evaluation'],
+                'question' => $question['question'],
+                'id_type_questionnaire' => (int)$question['id_type_questionnaire'],
+                'proposition' => $liste_propositions,
+            ];
+
+            $liste_reponses = $this->repository->findListeReponsesByQuestionnaireByInscription(id_questionnaire: $question['id_questionnaire'], id_inscription: $id_inscription);
+            $id_reponses[] = ($liste_reponses[0])->getId();
+
+            // On ajoute les id des propositions
+            if($liste_propositions)
+            {
+                foreach($liste_reponses as $r)
+                {
+                    $liste_id_reponses[] = $r->getProposition()->getId();
+                }                
+            }else{
+                $liste_questionnaires['question'][] = $question['question'];
+                $liste_questionnaires['reponse'][] = ($liste_reponses[0])->getContenu();
+            }
+            $cpt++;
+        }
+
+        // On récupère l'évaluation
+        $evaluation = $this->repository->findEvaluation(id: $id_evaluation);
+        return $this->render(view: 'question_evaluation/corriger.html.twig', parameters: [
+            'evaluation' => $evaluation,
+            'data' => $donnees,
+            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
+            'liste_id_reponses' => $liste_id_reponses,
+            'liste_questionnaires' => $liste_questionnaires,
+            'id_reponses' => $id_reponses,
+        ]);
+    }
+
+    #[Route(path:'/note', name: self::PREFIX_NAME . "_note", methods: ["POST"])]
+    public function note(Request $request): Response
+    {        
+        // Les variables
+        $data = $request->request->all();
+        $nb_question = (int)($request->request->get(key: 'nb_question'));
+
+        for($i = 0; $i < $nb_question; $i++)
+        {
+            if(!empty($data['note'. $i]) and !empty($data['ide'. $i]))
+            {
+                $reponse = $this->repository->findReponse(id_reponse: $data['ide'. $i]);
+                $reponse->setNote(note: $data['note'. $i]);
+                $this->em->flush();
+            }
+        }        
+    
+        $path = '/evaluation/correction'; // Path de la redirection
+        
+        return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path]);
     }
 
 }

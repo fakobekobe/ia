@@ -227,6 +227,7 @@ class TraitementControlleur
         // Appel et récupération des données de la méthode du traitement
         return ($repository->getTraitement())->actionAjouter($id);
     }
+
     public function index_inscription(
         Request $request,
         ServiceEntityRepository $repository,
@@ -371,6 +372,84 @@ class TraitementControlleur
 
             // Appel et récupération des données de la méthode du traitement
             $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $objet);
+        } else {
+            $retour['reponse'] = null;
+        }
+
+        return $retour;
+    }
+
+    public function ajouter_correction_evaluation(
+        Request $request,
+        ServiceEntityRepository $repository,
+        string $typeForm,
+        mixed ...$donnees,
+    ): array {
+        $form = $this->formFactory->create(type: $typeForm, options: [
+            'attr' => ['id' => $donnees['donnees'][0]],
+        ]);
+
+        $retour['form'] = $form;
+
+        if ($request->isMethod(method: 'POST')) {
+            $id = $request->request->get(key: 'id'); 
+
+            // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+            $repository->initialiserTraitement(repository: $repository);
+
+            // On récupère la liste des objets
+            $liste = $repository->findEvaluationEleve(id: $id);   
+
+            function chaine_data(array $donnees, ServiceEntityRepository $repo): string
+            {        
+                $tab = "";
+                $i = 0;
+                $separateur = ';x;';
+                $nb = count(value: $donnees); 
+
+                foreach($donnees as $data)
+                {
+                    $matricule = htmlspecialchars(string: $data['matricule']);
+                    $nomComplet = htmlspecialchars(string: $data['nomComplet']); 
+                    $note = $repo->findSommeNoteByEvaluationInscription($data['id_evaluation'], $data['id_inscription']);   
+
+                    $i++;
+                    $v = ($i != $nb) ? '!x!':'';
+                    $tab .=  $i . $separateur . 
+                    $matricule . $separateur . 
+                    $nomComplet . $separateur . 
+                    $note . $separateur . 
+                    lien_a(id_evaluation: $data['id_evaluation'], id_inscription: $data['id_inscription']) . $v;
+                }
+
+                return $tab;
+            }
+
+            function lien_a(int $id_evaluation, int $id_inscription): string
+            {
+                $crftoken = "{{ csrf_token('_auth$id_evaluation') }}";
+                return <<<HTML
+            <div class="d-sm-inline-flex">
+                <form method="POST" action="/question-evaluation/corriger/$id_evaluation/$id_inscription">
+                    <button class="btn btn-success btn-block" title="Corriger"><i class="typcn typcn-edit"></i></button>
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="$crftoken">
+                </form>
+            </div>
+HTML;
+    }
+
+            if($liste)
+            {
+                $retour['reponse'] = new JsonResponse(data: [
+                    'code' => 'SUCCES',
+                    'html' => chaine_data(donnees: $liste, repo: $repository)
+                ]);
+            }else{
+                $retour['reponse'] =  new JsonResponse(data: [
+                    'code' => 'ECHEC',
+                ]);
+            }
+
         } else {
             $retour['reponse'] = null;
         }
@@ -953,5 +1032,29 @@ HTML;
             $id_periode_academique,
             $id_classe,
         ]);
+    }
+
+    public function select_correction(Request $request, ServiceEntityRepository $objetRepo): Response
+    {
+        // On récupère les paramètres du formulaire envoyé depuis le js
+        $id = $request->request->get(key: 'id');
+        $id = $id ?: 0;
+        $label = $request->request->get(key: 'label');
+
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(repository: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+
+        if($label == 'Période')
+        {
+            $classe = $objetRepo->getClasse($id);
+            $id = $classe->getFiliere()->getFiliere()->getCycle()->getId();
+            return $objetRepo->actionSelect(label: $label, mixe: $id);
+        }else{
+            $id_classe = $request->request->get(key: 'id_classe');
+            return $objetRepo->actionSelect(label: $label, mixe: [$id, $id_classe]);
+        }
     }
 }

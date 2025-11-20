@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Correction' %}
+
+{% block body %}
+	<div class="content-wrapper">
+
+		<div class="row">
+			<div class="col-sm-6">
+				<h5 class="mb-0 font-weight-bold">Gestion > Correction</h5>
+				<p>Gestion des corrections</p>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-12 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap">
+							<h4 class="card-title mb-3">Liste des évaluations des étudiants</h4>
+						</div>
+
+						<!-- Formulaire -->
+						<div class="row justify-content-center mb-5">
+							<div class="col-md-8 bg-light p-3">
+								<h1 class="text-center pb-3">DETERMINER L'EVALUATION</h1>
+								{{ form_start(form) }}
+								{{ form_row(form.classe) }}
+								{{ form_row(form.periode) }}
+								{{ form_row(form.evaluation) }}
+
+								<div class="row px-3 justify-content-between">
+									<button type="submit" class="btn btn-secondary  col-md-5" id="valider">
+										<i class="typcn typcn-input-checked"></i>
+										Valider
+									</button>
+									<button type="reset" class="btn btn-primary  col-md-5" id="annulerajouter">
+										<i class="typcn typcn-delete"></i>
+										Annuler
+									</button>
+								</div>
+
+								{{ form_end(form) }}
+							</div>
+						</div>
+						<!-- Fin du Formulaire -->
+
+						<!-- Début du Tableau -->
+						<div class="table-responsive">
+							<table class="table table-bordered table-striped" id="dataTable" width="100%" cellspacing="0">
+								<thead>
+									<tr>
+										<th>N°</th>
+										<th>Matricule</th>
+										<th>Nom et Prénoms</th>
+										<th>Note</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+							</table>
+						</div>
+						<!-- FIn du Tableau -->
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	<script src="{{ asset('js/view/correction_evaluation.js') }}"></script>
+{% endblock %}

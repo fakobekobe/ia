@@ -212,5 +212,11 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
         $this->setRepository(repository: new CorrectionRepository(registry: $this->registry));
         return $this->getRepository()->findListeCorrectionsByQuestionnaire(id_questionnaire: $id_questionnaire);
     }
+
+    public function findReponse(int $id_reponse): ?Reponse
+    {
+        $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(criteria: ['id' => $id_reponse]);
+    }
     
 }
