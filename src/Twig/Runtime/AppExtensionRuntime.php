@@ -6,6 +6,9 @@ use Twig\Extension\RuntimeExtensionInterface;
 use Twig\Environment as TwigE;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use App\Repository\ConfigurationRepository;
+use App\Repository\AnneeAcademiqueRepository;
+use Doctrine\Persistence\ManagerRegistry;
 
 class AppExtensionRuntime implements RuntimeExtensionInterface
 {
@@ -13,6 +16,7 @@ class AppExtensionRuntime implements RuntimeExtensionInterface
     public function __construct(
         private TwigE $twig,
         private TokenStorageInterface $security,
+        private ManagerRegistry $registry,
     )
     {
         // Inject dependencies if needed
@@ -104,6 +108,30 @@ HTML;
     }
 
     return $retour;
+  }
+
+  public function app_configuration(): array
+  {
+    $configurationRepo = new ConfigurationRepository(registry: $this->registry);
+    $AnneeAcademiqueRepo = new AnneeAcademiqueRepository(registry: $this->registry);
+    $data = [];
+    $objet = $configurationRepo->new();
+    if($objet->getId())
+    {
+      $anneeCourante = $AnneeAcademiqueRepo->findOneBy(criteria: ['id' => $objet->getAnneeCourante()]);
+      $data[0] = $objet->getDenomination();
+      $data[1] = $objet->getSigle();
+      $data[2] = $objet->getContact();
+      $data[3] = $objet->getAdresse();
+      $data[4] = $anneeCourante->getLibelle();
+    }else{
+      $data[0] = null;
+      $data[1] = null;
+      $data[2] = null;
+      $data[3] = null;
+      $data[4] = null;
+    }
+    return $data;
   }
   
 }

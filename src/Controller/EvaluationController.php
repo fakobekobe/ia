@@ -69,7 +69,7 @@ final class EvaluationController extends AbstractController
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
         // On affiche les évaluatoins de l'année courante
-        $id_anneeCourante = 1;
+        $id_anneeCourante = $this->repository->findAnneeAcademique()->getId();
         $critaires = ['anneeacademique' => $id_anneeCourante]; 
         return $this->controlleur->liste($this->repository, $critaires);
     }
@@ -176,7 +176,7 @@ final class EvaluationController extends AbstractController
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
         $id_user = $this->getUser()->getId();
-        $id_anneecourante = 1;// a modifier
+        $id_anneecourante = $this->repository->findAnneeAcademique()->getId();
         return $this->controlleur->liste_courante($this->repository, $id_user, $id_anneecourante);
     }
 
@@ -197,8 +197,9 @@ final class EvaluationController extends AbstractController
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
         $id_user = $this->getUser()->getId();
-        $id_anneecourante = 1;// a modifier
-        return $this->controlleur->liste_resultat($this->repository, $id_user, $id_anneecourante, $this->em);
+        $id_anneecourante = $this->repository->findAnneeAcademique()->getId();
+        $id_type_questionnaire = $this->repository->getIdTypeQuestionnaire();
+        return $this->controlleur->liste_resultat($this->repository, $id_user, $id_anneecourante, $this->em, $id_type_questionnaire);
     }
 
     //------------------- GESTION DE LA CORRECTION DES EVALUATIONS ------------------------

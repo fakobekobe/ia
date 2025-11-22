@@ -22,7 +22,7 @@ final class QuestionEvaluationController extends AbstractController
 {
     private const PREFIX_NAME = 'app_question_evaluation';
     private const TYPEFORM = QuestionEvaluationType::class;
-    private const TYPE_QUESTIONNAIRE = 1; // A modifier pour charger l'id du type de questionnaire dans la configuration
+    private int $type_questionnaire = 0; 
     private TraitementControlleur $controlleur;
     private QuestionEvaluationRepository $repository;
 
@@ -34,6 +34,7 @@ final class QuestionEvaluationController extends AbstractController
     {
         $this->controlleur = new TraitementControlleur(formFactory: $this->form);
         $this->repository = new QuestionEvaluationRepository(registry: $this->registry);
+        $this->type_questionnaire = $this->repository->getIdTypeQuestionnaire();
     }
 
     #[Route(path: '', name: self::PREFIX_NAME, methods: ['GET', 'POST'])]
@@ -137,7 +138,7 @@ final class QuestionEvaluationController extends AbstractController
         return $this->render(view: 'question_evaluation/composition.html.twig', parameters: [
             'evaluation' => $evaluation,
             'data' => $donnees,
-            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
+            'id_type_questionnaire' => $this->type_questionnaire,
         ]);
     }
 
@@ -150,7 +151,7 @@ final class QuestionEvaluationController extends AbstractController
         $id_evaluation = $data['id'];
 
         // On récupère l'inscription 
-        $id_annee_academique = 1; // Annéée academique en cours
+        $id_annee_academique = $this->repository->findAnneeAcademique()->getId(); // Annéée academique en cours
         $inscription = $this->repository->getInscription(id_user: $this->getUser()->getId(), id_annee_academique: $id_annee_academique);
 
         // La liste des QuestionnaireEvaluation
@@ -220,7 +221,7 @@ final class QuestionEvaluationController extends AbstractController
         $liste_questionnaires = [];
         $liste_reponses = [];
         $cpt = 0;
-        $id_annee_academique = 1;
+        $id_annee_academique = $this->repository->findAnneeAcademique()->getId();
 
         $inscription = $this->repository->getInscription(id_user: $this->getUser()->getId(), id_annee_academique: $id_annee_academique);
 
@@ -258,7 +259,7 @@ final class QuestionEvaluationController extends AbstractController
         return $this->render(view: 'question_evaluation/copie.html.twig', parameters: [
             'evaluation' => $evaluation,
             'data' => $donnees,
-            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
+            'id_type_questionnaire' => $this->type_questionnaire,
             'liste_id_reponses' => $liste_id_reponses,
             'liste_questionnaires' => $liste_questionnaires,
         ]);
@@ -310,7 +311,7 @@ final class QuestionEvaluationController extends AbstractController
         return $this->render(view: 'question_evaluation/copie.html.twig', parameters: [
             'evaluation' => $evaluation,
             'data' => $donnees,
-            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
+            'id_type_questionnaire' => $this->type_questionnaire,
             'liste_id_reponses' => $liste_id_reponses,
             'liste_questionnaires' => $liste_questionnaires,
         ]);
@@ -368,7 +369,7 @@ final class QuestionEvaluationController extends AbstractController
         return $this->render(view: 'question_evaluation/corriger.html.twig', parameters: [
             'evaluation' => $evaluation,
             'data' => $donnees,
-            'id_type_questionnaire' => self::TYPE_QUESTIONNAIRE,
+            'id_type_questionnaire' => $this->type_questionnaire,
             'liste_id_reponses' => $liste_id_reponses,
             'liste_questionnaires' => $liste_questionnaires,
             'id_reponses' => $id_reponses,

@@ -36,6 +36,18 @@ class ConfigurationRepository extends ServiceEntityRepository
         return $this->findOneBy(criteria: ['id' => 1]);
     }
 
+    public function getIdAnneeCourante() : int
+    {
+        $config = $this->getConfiguration();
+        return $config ? $config->getAnneeCourante() : 1;
+    }
+
+    public function getIdTypeQuestionnaire() : int
+    {
+        $config = $this->getConfiguration();
+        return $config ? $config->getTypeQuestionnaireQCM() : 1;
+    }
+
     public function initialiserTraitement(
         ?EntityManagerInterface $em = null, 
         ?FormInterface $form = null, 

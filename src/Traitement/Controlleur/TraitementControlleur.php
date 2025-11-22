@@ -693,10 +693,10 @@ HTML;
         $note = 0;
         $somme_note = 0;
         $nb_reponse = 0;
-        $id_type_questionnaire = 1; // A modifier par la valeur venant de la configuration
+        $id_type_questionnaire = $donnees[4]; 
         $reponse = [];
         $cpt = 0;
-        $date_du_jour = (new DateTime)->format('d/m/Y');
+        $date_du_jour = (new DateTime)->format(format: 'd/m/Y');
 
         foreach($liste as $evaluation)
         {
@@ -706,10 +706,10 @@ HTML;
             if($reponse)
             {
                 // On vérifie si la période d'affichage est arrivée
-                // if($date_du_jour <= $evaluation->getDateFinAffichage())
-                // {
-                //     continue;
-                // }
+                if($date_du_jour <= $evaluation->getDateFinAffichage())
+                {
+                    continue;
+                }
 
                 $liste_questionnaires = ($donnees[0])->getQuestionnaires(id_evaluation: $evaluation->getId());
                 

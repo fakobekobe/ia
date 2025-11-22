@@ -45,7 +45,7 @@ class EvaluationRepository extends ServiceEntityRepository
         $this->setTraitement(traitement: $objet);
     }
 
-    public function findSelect(int $id) : DisciplineFiliere
+    public function findSelect(int $id) : ?DisciplineFiliere
     {
         $this->setRepository(repository: new DisciplineFiliereRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
@@ -75,28 +75,35 @@ class EvaluationRepository extends ServiceEntityRepository
         return $this->getRepository()->findOptionsById(id: $id_filiere);
     }
 
-    public function findSelectPeriodeAcademique(int $id) : PeriodeAcademique
+    public function findSelectPeriodeAcademique(int $id) : ?PeriodeAcademique
     {
         $this->setRepository(repository: new PeriodeAcademiqueRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
     
-    public function findSelectClasse(int $id) : Classe
+    public function findSelectClasse(int $id) : ?Classe
     {
         $this->setRepository(repository: new ClasseRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
     
-    public function findSelectFiliere(int $id) : FiliereAnneeCourante
+    public function findSelectFiliere(int $id) : ?FiliereAnneeCourante
     {
         $this->setRepository(repository: new FiliereAnneeCouranteRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
-    public function findAnneeAcademique() : AnneeAcademique
+    public function findAnneeAcademique() : ?AnneeAcademique
     {   
-        $id = 1; // Récupérer l'id de l'année courante et le remplacer
+        $this->setRepository(repository: new ConfigurationRepository(registry: $this->registry));
+        $id = $this->getRepository()->getIdAnneeCourante(); // Récupérer l'id de l'année courante
         $this->setRepository(repository: new AnneeAcademiqueRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function getIdTypeQuestionnaire() : int
+    {   
+        $this->setRepository(repository: new ConfigurationRepository(registry: $this->registry));
+        return $this->getRepository()->getIdTypeQuestionnaire();
     }
 
     public function findOptionsById(array $id) : array
