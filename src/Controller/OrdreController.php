@@ -12,8 +12,10 @@ use App\Repository\OrdreRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\OrdreType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/ordre')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class OrdreController extends AbstractController
 {
     private const PREFIX_NAME = 'app_ordre';

@@ -11,8 +11,10 @@ use Symfony\Component\Form\FormFactoryInterface;
 use App\Repository\CorrectionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/correction')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class CorrectionController extends AbstractController
 {
     private const PREFIX_NAME = 'app_correction';

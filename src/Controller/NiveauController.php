@@ -12,8 +12,10 @@ use App\Repository\NiveauRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\NiveauType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/niveau')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class NiveauController extends AbstractController
 {
     private const PREFIX_NAME = 'app_niveau';

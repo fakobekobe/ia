@@ -13,8 +13,10 @@ use App\Repository\CoursClasseRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\CoursClasseType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/cours-classe')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class CoursClasseController extends AbstractController
 {
     private const PREFIX_NAME = 'app_cours_classe';

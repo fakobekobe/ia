@@ -15,8 +15,10 @@ use App\Form\QuestionnaireType;
 use App\Form\PropositionType;
 use App\Form\CorrectionType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/questionnaire')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class QuestionnaireController extends AbstractController
 {
     private const PREFIX_NAME = 'app_questionnaire';

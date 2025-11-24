@@ -13,8 +13,10 @@ use App\Traitement\Controlleur\TraitementControlleur;
 use Symfony\Component\Form\FormFactoryInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/admin/professeur')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class ProfesseurController extends AbstractController
 {
     private const PREFIX_NAME = 'app_professeur';

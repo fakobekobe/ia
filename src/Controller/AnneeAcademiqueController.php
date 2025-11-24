@@ -12,8 +12,11 @@ use App\Repository\AnneeAcademiqueRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\AnneeAcademiqueType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 
 #[Route(path:'/annee-academique')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class AnneeAcademiqueController extends AbstractController
 {
     private const PREFIX_NAME = 'app_annee_academique';

@@ -12,8 +12,10 @@ use App\Repository\PropositionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\PropositionType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/proposition')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class PropositionController extends AbstractController
 {
     private const PREFIX_NAME = 'app_proposition';

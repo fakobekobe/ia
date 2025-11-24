@@ -12,8 +12,10 @@ use App\Repository\TypeEvaluationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\TypeEvaluationType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/type-evaluation')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class TypeEvaluationController extends AbstractController
 {
     private const PREFIX_NAME = 'app_type_evaluation';

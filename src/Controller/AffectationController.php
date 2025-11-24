@@ -12,8 +12,11 @@ use App\Repository\AffectationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\AffectationType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 
 #[Route(path:'/affectation')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class AffectationController extends AbstractController
 {
     private const PREFIX_NAME = 'app_affectation';

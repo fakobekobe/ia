@@ -12,8 +12,10 @@ use App\Repository\TypeQuestionnaireRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\TypeQuestionnaireType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/type-questionnaire')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class TypeQuestionnaireController extends AbstractController
 {
     private const PREFIX_NAME = 'app_type_questionnaire';

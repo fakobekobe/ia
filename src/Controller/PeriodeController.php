@@ -12,8 +12,10 @@ use App\Repository\PeriodeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\PeriodeType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/periode')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class PeriodeController extends AbstractController
 {
     private const PREFIX_NAME = 'app_periode';

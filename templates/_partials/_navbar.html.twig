@@ -10,12 +10,12 @@
 		<ul class="navbar-nav mr-lg-2">
 			<li class="nav-item  d-none d-lg-flex">
 				<a class="nav-link active" href="#">
-					{# app_configuration() | first #} IFPA
+					{{ (app_configuration())[1]|default('SIGLE') }}
 				</a>
 			</li>
 			<li class="nav-item  d-none d-lg-flex">
 				<a class="nav-link" href="#">
-					Année académique : <strong>{# app_configuration() | last #}2025-2026</strong>
+					Année académique : <strong>{{ (app_configuration())[4]|default('0000-0000')  }}</strong>
 				</a>
 			</li>
 		</ul>

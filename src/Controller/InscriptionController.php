@@ -12,8 +12,10 @@ use Doctrine\Persistence\ManagerRegistry;
 use App\Traitement\Controlleur\TraitementControlleur;
 use Symfony\Component\Form\FormFactoryInterface;
 use App\Form\InscriptionType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/inscription')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class InscriptionController extends AbstractController
 {
     private const PREFIX_NAME = 'app_inscription';

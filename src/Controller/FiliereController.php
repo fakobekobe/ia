@@ -12,8 +12,10 @@ use App\Repository\FiliereRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\FiliereType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/filiere')]
+#[IsGranted('IS_AUTHENTICATED')]
 
 final class FiliereController extends AbstractController
 {

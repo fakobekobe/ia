@@ -12,8 +12,11 @@ use App\Repository\CiviliteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\CiviliteType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 
 #[Route(path:'/civilite')]
+#[IsGranted('IS_AUTHENTICATED')]
 
 final class CiviliteController extends AbstractController
 {

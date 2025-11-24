@@ -13,8 +13,10 @@ use App\Repository\EleveRepository;
 use App\Traitement\Controlleur\TraitementControlleur;
 use Symfony\Component\Form\FormFactoryInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/admin/eleve')]
+#[IsGranted('IS_AUTHENTICATED')]
 class EleveController extends AbstractController
 {
     private const PREFIX_NAME = 'app_eleve';

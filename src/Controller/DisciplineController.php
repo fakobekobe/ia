@@ -12,8 +12,10 @@ use App\Repository\DisciplineRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\DisciplineType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/discipline')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class DisciplineController extends AbstractController
 {
     private const PREFIX_NAME = 'app_discipline';

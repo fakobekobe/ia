@@ -13,8 +13,10 @@ use App\Traitement\Controlleur\TraitementControlleur;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/admin/superviseur')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class SuperviseurController extends AbstractController
 {
     private const PREFIX_NAME = 'app_superviseur';

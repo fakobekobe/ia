@@ -12,8 +12,10 @@ use App\Repository\GenreRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\GenreType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/genre')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class GenreController extends AbstractController
 {
     private const PREFIX_NAME = 'app_genre';

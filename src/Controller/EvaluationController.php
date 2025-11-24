@@ -14,8 +14,10 @@ use Doctrine\Persistence\ManagerRegistry;
 use App\Form\EvaluationType;
 use App\Form\CorrectionType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/evaluation')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class EvaluationController extends AbstractController
 {
     private const PREFIX_NAME = 'app_evaluation';

@@ -12,8 +12,11 @@ use App\Repository\AnneeCouranteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\AnneeCouranteType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 
 #[Route(path:'/annee-courante')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class AnneeCouranteController extends AbstractController
 {
     private const PREFIX_NAME = 'app_annee_courante';

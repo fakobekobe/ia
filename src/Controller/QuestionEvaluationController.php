@@ -15,8 +15,10 @@ use App\Form\QuestionEvaluationType;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/question-evaluation')]
+#[IsGranted('IS_AUTHENTICATED')]
 
 final class QuestionEvaluationController extends AbstractController
 {

@@ -12,8 +12,10 @@ use App\Repository\OptionsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Form\OptionsType;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/option')]
+#[IsGranted('IS_AUTHENTICATED')]
 final class OptionsController extends AbstractController
 {
     private const PREFIX_NAME = 'app_option';
