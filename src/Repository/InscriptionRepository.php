@@ -129,4 +129,9 @@ class InscriptionRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getInscription(int $id_eleve): ?Inscription
+    {
+        return $this->findOneBy(criteria: ['eleve' => $id_eleve, 'anneeAcademique' => $this->findAnneeAcademique()]);
+    }
+
 }

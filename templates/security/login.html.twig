@@ -5,9 +5,9 @@
 
 {% block body %}
 	<div class="col-lg-6 d-none d-lg-block text-center px-5">
-		<h5 class="mt-5" style="color:#f2125e;">Bienvenue sur Intelligence Academique (IA)</h1>
+		<h5 class="mt-5 text-success">Bienvenue sur Intelligence Académique (IA)</h1>
 		<div>
-			<img src="{{ asset('images/Logo_sigcais.png') }}" alt="Logo-ia"/>
+			<img src="{{ asset('images/Logo-ia.png') }}" alt="Logo-ia"/>
 		</div>
 	</div>
 	<div class="col-lg-6">
@@ -34,14 +34,18 @@
 						</label>
 					</div>
 				</div>
-				<button class="btn btn-user btn-block" id="btn-connexion" style="background-color:#f2125e;color:white;">
+				<button class="btn btn-user btn-block btn-success" id="btn-connexion">
 					Se connecter
 				</button>
 			</form>
 			<hr>
 			<div class="text-center">
-				<a href="{# path('app_forgot_password_request') #}" style="cursor:pointer;" class="small">Mot de passe oublié ?</a>
+				<a href="{# path('app_forgot_password_request') #}" id="motdepasseoublier" style="cursor:pointer;" class="small">Mot de passe oublié ?</a>
 			</div>
 		</div>
 	</div>
+{% endblock %}
+
+{% block script %}
+	<script src="{{ asset('js/view/login.js') }}"></script>
 {% endblock %}

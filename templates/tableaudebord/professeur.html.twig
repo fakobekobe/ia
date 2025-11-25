@@ -17,7 +17,7 @@
 				<div class="card">
 					<div class="card-body">
 						<div class="d-flex flex-wrap justify-content-center">
-							<h4 class="card-title mb-3">Liste des classes</h4>
+							<h4 class="card-title mb-3">Profil</h4>
 						</div>
 						<div class="row">
 							<div
@@ -25,21 +25,23 @@
 								<!-- Début du Tableau -->
 								<div class="table-responsive" style="height: 22em;">
 									<table class="table table-bordered table-striped" id="dataTable" width="100%" cellspacing="0">
-										<thead>
-											<tr>
-												<th>N°</th>
-												<th>Classe</th>
-												<th>Etudiants</th>
-											</tr>
-										</thead>
 										<tbody>
-											{% for c in classes %}
-												<tr>
-													<td class="text-center">1</td>
-													<td>{{c["classe"]}}</td>
-													<td class="text-center">{{c["etudiant"]}}</td>
-												</tr>
-											{% endfor %}											
+											<tr>
+												<th class="text-center">Nom et Prénoms</th>
+												<td class="text-center">{{profil['nomComplet']}}</td>
+											</tr>
+											<tr>
+												<th class="text-center">Matricule</th>
+												<td class="text-center">{{profil['matricule']}}</td>
+											</tr>
+											<tr>
+												<th class="text-center">Email</th>
+												<td class="text-center">{{profil['email']}}</td>
+											</tr>											
+											<tr>
+												<th class="text-center">Contact</th>
+												<td class="text-center">{{profil['contact']}}</td>
+											</tr>
 										</tbody>
 									</table>
 								</div>
@@ -53,21 +55,41 @@
 			<div class="col-xl-6 d-flex grid-margin stretch-card">
 				<div class="card">
 					<div class="card-body">
-						<div class="d-flex flex-wrap justify-content-between">
-							<h4 class="card-title mb-3">Events</h4>
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="card-title mb-3">Liste des classes</h4>
 						</div>
 						<div class="row">
 							<div class="col-12">
-								<div class="row">
-									<div class="col-sm-12">
-										<div class="d-flex justify-content-between mb-md-5 mt-3">
-											<div class="small">Critical</div>
-											<div class="text-danger small">Error</div>
-											<div class="text-warning small">Warning</div>
-										</div>
-										<canvas id="eventChart"></canvas>
-									</div>
+								<!-- Début du Tableau -->
+								<div class="table-responsive" style="height: 22em;">
+									<table class="table table-bordered table-striped" id="dataTable" width="100%" cellspacing="0">
+										<thead>
+											<tr>
+												<th>N°</th>
+												<th>Classe</th>
+												<th>Discipline</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for classe in classes %}
+												<tr>
+													<td class="text-center">{{loop.index}}</td>
+													<td>{{classe["classe"]}}</td>
+													<td class="text-center">
+														{% if  classe["discipline"] is defined %}
+															<ul>
+															{% for discipline in classe["discipline"] %}
+																<li>{{discipline}}</li>
+															{% endfor %}
+															</ul>
+														{% endif %}
+													</td>
+												</tr>
+											{% endfor %}
+										</tbody>
+									</table>
 								</div>
+								<!-- FIn du Tableau -->
 							</div>
 						</div>
 					</div>
