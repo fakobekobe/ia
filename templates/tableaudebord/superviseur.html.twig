@@ -1,0 +1,209 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord
+{% endblock %}
+
+{% block body %}
+	<div class="content-wrapper">
+		<div class="row">
+			<div class="col-sm-6">
+				<h3 class="mb-0 font-weight-bold">Tableau de bord</h3>
+			</div>
+		</div>
+
+		<!-- Première ligne -->
+		<div class="row  mt-3">
+
+			<div class="col-xl-6 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="card-title mb-3">Liste des classes</h4>
+						</div>
+						<div class="row">
+							<div
+								class="col-12">
+								<!-- Début du Tableau -->
+								<div class="table-responsive" style="height: 22em;">
+									<table class="table table-bordered table-striped" id="dataTable" width="100%" cellspacing="0">
+										<thead>
+											<tr>
+												<th>N°</th>
+												<th>Classe</th>
+												<th>Effectif</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for c in classes %}
+												<tr>
+													<td class="text-center">{{loop.index}}</td>
+													<td>{{c["classe"]}}</td>
+													<td class="text-center">{{c["etudiant"]}}</td>
+												</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+								</div>
+								<!-- FIn du Tableau -->
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-xl-6 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="card-title mb-3">Liste des professeurs</h4>
+						</div>
+						<div class="row">
+							<div class="col-12">
+								<div class="accordion" id="accordionProfesseur">
+									{% for key, data in professeurs %}
+										<div class="card">
+											<h2 class="card-header" id="heading{{key}}">
+												<button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapse{{key}}" aria-expanded="false" aria-controls="collapse{{key}}">
+													{{data['professeur']}}
+												</button>
+											</h2>
+											<div id="collapse{{key}}" class="collapse" aria-labelledby="heading{{key}}" data-parent="#accordionProfesseur">
+												<div
+													class="card-body">
+													<!-- Début du Tableau -->
+													<div class="table-responsive" style="height: 12em;">
+														<table class="table table-bordered table-striped" id="dataTableProf{{key}}" width="100%" cellspacing="0">
+															<thead>
+																<tr>
+																	<th>N°</th>
+																	<th>Classe</th>
+																	<th>Discipline</th>
+																</tr>
+															</thead>
+															<tbody>
+																{% if data["classe"] is defined %}
+																	{% for k, nom_classe in data["classe"] %}
+																		<tr>
+																			<td class="text-center">{{loop.index}}</td>
+																			<td>{{nom_classe}}</td>
+																			<td class="text-center">
+																				<ul>
+																					{% if data["discipline"][k] is defined %}
+																						{% for discipline in data["discipline"][k] %}
+																							<li>{{discipline}}</li>
+																						{% endfor %}
+																					{% endif %}
+																				</ul>
+																			</td>
+																		</tr>
+																	{% endfor %}
+																{% endif %}
+															</tbody>
+														</table>
+													</div>
+													<!-- FIn du Tableau -->
+												</div>
+											</div>
+										</div>
+
+									{% endfor %}									
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+
+		<!-- Deuxième ligne -->
+		<div class="row  mt-3">
+
+			<div class="col-xl-6 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="card-title mb-3">Total des inscrits</h4>
+						</div>
+						<div class="row">
+							<div
+								class="col-12">
+								<!-- Début du Tableau -->
+								<div class="table-responsive" style="height: 22em;">
+									<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+										<thead>
+											<tr>
+												<th>N°</th>
+												<th>Cycle</th>
+												<th>Genre</th>
+												<th>Effectif</th>
+												<th>Total</th>
+											</tr>
+										</thead>
+										<tbody>											
+											{% for cycle, inscrit in inscriptions %}
+												{% set somme = 0 %}
+												<tr>
+													<td class="text-center">{{loop.index}}</td>
+													<td>{{cycle}}</td>
+													<td class="text-center">
+														{% for genre, total in inscrit %}
+															<p>
+																{{genre}}
+															</p>
+															{% if loop.index != loop.last %}
+																<hr />
+															{% endif %}
+														{% endfor %}
+													</td>
+													<td class="text-center">
+														{% for genre, total in inscrit %}
+															<p>
+																{{total}}
+																{% set somme = somme + total %}
+															</p>
+															{% if loop.index != loop.last %}
+																<hr />
+															{% endif %}
+														{% endfor %}
+													</td>
+													<td class="text-center">
+														<strong>{{somme}}</strong>
+													</td>													
+												</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+								</div>
+								<!-- FIn du Tableau -->
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-xl-6 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="card-title mb-3">Liste des professeurs</h4>
+						</div>
+						<div class="row">
+							<div class="col-12">
+								
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+
+
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	<script src="{{ asset('js/view/tableaudebord.js') }}"></script>
+{% endblock %}

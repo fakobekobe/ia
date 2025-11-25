@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord
+{% endblock %}
+
+{% block body %}
+	<div class="content-wrapper">
+		<div class="row">
+			<div class="col-sm-6">
+				<h3 class="mb-0 font-weight-bold">Tableau de bord</h3>
+			</div>
+		</div>
+
+		<div class="row  mt-3">
+
+			<div class="col-xl-6 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="card-title mb-3">Liste des classes</h4>
+						</div>
+						<div class="row">
+							<div
+								class="col-12">
+								<!-- Début du Tableau -->
+								<div class="table-responsive" style="height: 22em;">
+									<table class="table table-bordered table-striped" id="dataTable" width="100%" cellspacing="0">
+										<thead>
+											<tr>
+												<th>N°</th>
+												<th>Classe</th>
+												<th>Etudiants</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for c in classes %}
+												<tr>
+													<td class="text-center">1</td>
+													<td>{{c["classe"]}}</td>
+													<td class="text-center">{{c["etudiant"]}}</td>
+												</tr>
+											{% endfor %}											
+										</tbody>
+									</table>
+								</div>
+								<!-- FIn du Tableau -->
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-xl-6 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-between">
+							<h4 class="card-title mb-3">Events</h4>
+						</div>
+						<div class="row">
+							<div class="col-12">
+								<div class="row">
+									<div class="col-sm-12">
+										<div class="d-flex justify-content-between mb-md-5 mt-3">
+											<div class="small">Critical</div>
+											<div class="text-danger small">Error</div>
+											<div class="text-warning small">Warning</div>
+										</div>
+										<canvas id="eventChart"></canvas>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	<script src="{{ asset('js/view/tableaudebord.js') }}"></script>
+{% endblock %}

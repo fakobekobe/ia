@@ -92,6 +92,7 @@ class EvaluationRepository extends ServiceEntityRepository
         $this->setRepository(repository: new FiliereAnneeCouranteRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
     }
+    
     public function findAnneeAcademique() : ?AnneeAcademique
     {   
         $this->setRepository(repository: new ConfigurationRepository(registry: $this->registry));

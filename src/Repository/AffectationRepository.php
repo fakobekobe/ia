@@ -35,20 +35,19 @@ class AffectationRepository extends ServiceEntityRepository
         $this->setTraitement(traitement: $objet);
     }
 
-    //    /**
-    //     * @return Affectation[] Returns an array of Affectation objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('a')
-    //            ->andWhere('a.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('a.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+       /**
+        * @return Affectation[] Retourne la liste des classes selon le professeur
+        */
+       public function findAffectationByProfesseur(int $id_professeur): array
+       {
+           return $this->createQueryBuilder('a')
+            ->select('DISTINCT(a.classe) as classe')
+               ->andWhere('a.professeur = :id_professeur')
+               ->setParameter('id_professeur', $id_professeur)
+               ->getQuery()
+               ->getResult()
+           ;
+       }
 
     //    public function findOneBySomeField($value): ?Affectation
     //    {
