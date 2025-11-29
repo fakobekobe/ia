@@ -139,7 +139,7 @@ class EvaluationRepository extends ServiceEntityRepository
                 new Parameter(name: 'id_classe', value: $id[1]),
                 new Parameter(name: 'id_anneecourante', value: $anneeCourante),
             ]))
-            ->orderBy(sort: 'x.date', order: 'ASC')
+            ->orderBy(sort: 'x.date', order: 'DESC')
             ->getQuery()
             ->getResult()
         ;

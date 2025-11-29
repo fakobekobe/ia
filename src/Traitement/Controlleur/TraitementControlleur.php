@@ -791,11 +791,11 @@ HTML;
             $crftoken = "{{ csrf_token('_auth$id') }}";
             return <<<HTML
         <div class="d-sm-inline-flex">
-            <form method="POST" action="/question-evaluation/copie/$id" class="mr-3">
+            <form method="POST" action="/question-evaluation/copie/$id" class="mr-3" target="_blank">
                 <button class="btn btn-success btn-block" title="Copie"><i class="typcn typcn-pen"></i></button>
                 <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="$crftoken">
             </form>
-            <form method="POST" action="/question-evaluation/correction/$id">
+            <form method="POST" action="/question-evaluation/correction/$id" target="_blank">
                 <button class="btn btn-danger btn-block" title="Correction"><i class="typcn typcn-upload"></i></button>
                 <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="$crftoken">
             </form>
