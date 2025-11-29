@@ -240,7 +240,7 @@ final class QuestionEvaluationController extends AbstractController
                 'proposition' => $liste_propositions,
             ];
 
-            $liste_reponses = $this->repository->findListeReponsesByQuestionnaireByInscription(id_questionnaire: $question['id_questionnaire'], id_inscription: $inscription->getId());
+            $liste_reponses = $this->repository->findListeReponsesByQuestionnaireByInscription(id_evaluation: $id, id_questionnaire: $question['id_questionnaire'], id_inscription: $inscription->getId());
 
             // On ajoute les id des propositions
             if($liste_propositions)
@@ -349,7 +349,7 @@ final class QuestionEvaluationController extends AbstractController
                 'proposition' => $liste_propositions,
             ];
 
-            $liste_reponses = $this->repository->findListeReponsesByQuestionnaireByInscription(id_questionnaire: $question['id_questionnaire'], id_inscription: $id_inscription);
+            $liste_reponses = $this->repository->findListeReponsesByQuestionnaireByInscription(id_evaluation: $id_evaluation, id_questionnaire: $question['id_questionnaire'], id_inscription: $id_inscription);
             $id_reponses[] = ($liste_reponses[0])->getId();
 
             // On ajoute les id des propositions

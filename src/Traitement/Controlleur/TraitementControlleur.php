@@ -683,7 +683,7 @@ HTML;
         $id_classe = $inscription->getClasse()->getId() ;
 
         // On récupère la liste des objets
-        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "ASC"]);
+        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "DESC"]);
         
         // On récupère que les évaluations dans lesquelles l'élève n'a pas encore composé
         $liste_questionnaires = [];
@@ -706,10 +706,10 @@ HTML;
             if($reponse)
             {
                 // On vérifie si la période d'affichage est arrivée
-                if($date_du_jour <= $evaluation->getDateFinAffichage())
-                {
-                    continue;
-                }
+                // if($date_du_jour <= $evaluation->getDateFinAffichage())
+                // {
+                //     continue;
+                // }
 
                 $liste_questionnaires = ($donnees[0])->getQuestionnaires(id_evaluation: $evaluation->getId());
                 
@@ -719,7 +719,7 @@ HTML;
 
                 foreach($liste_questionnaires as $questionnaire)
                 {
-                    $liste_reponses = ($donnees[0])->findListeReponsesByQuestionnaireByInscription($questionnaire['id_questionnaire'], id_inscription: $inscription->getId());
+                    $liste_reponses = ($donnees[0])->findListeReponsesByQuestionnaireByInscription(id_evaluation: $evaluation->getId(), id_questionnaire: $questionnaire['id_questionnaire'], id_inscription: $inscription->getId());
 
                     if($questionnaire['id_type_questionnaire'] != $id_type_questionnaire)
                     {
