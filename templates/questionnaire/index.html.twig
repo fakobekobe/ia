@@ -45,7 +45,8 @@
 												Ajouter une question
 											</button>
 											<!-- Appel de la fonction d'extension de twig -->
-											{{app_modal_btn(form: form_questionnaire, titre: 'Ajouter une question') | raw }}
+											{{app_modal_btn(form: form_questionnaire, titre: 'Ajouter une question', nomFormulaire: "form_questionnaire") | raw }}
+											<input type="hidden" value="{{id_type_questionnaire_fichier}}" id="id_type_questionnaire_fichier">
 											<!-- -->
 
 										</div>

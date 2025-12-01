@@ -87,14 +87,78 @@ function action_supprimer_q(URL, NOM_TABLEAU, execution_action_liste) {
     };
 }
 
-//------------------------------------------------------
-
 const function_action_liste_questionnaire = function()
 {
     action_liste(P_URL, P_TABLEAU);
     action_liste(PRO_URL, PRO_TABLEAU);
     action_liste(PCO_URL, PCO_TABLEAU);
 }
+
+function affichage_champ_fichier(NOM_URL, NOM_CHMAP_SELECT = 'typequestionnaire', NOM_HIDDEN = 'id_type_questionnaire_fichier', NOM_CHAMP_FICHIER = 'champ_fichier')
+{
+    let btn = $('#' + NOM_URL + NOM_CHMAP_SELECT);
+    btn.on('change', function(e){
+        let questionnaire_fichier = $('#' + NOM_HIDDEN),
+        id_type_questionnaire_fichier = questionnaire_fichier.val();
+
+        let champ_fichier = $('#' + NOM_CHAMP_FICHIER);
+         champ_fichier.toggle($(this).val() == id_type_questionnaire_fichier);
+    });
+}
+
+function afficher_fichier(
+    URL,
+    NOM_TABLEAU = 'dataTableQuestionnaire',
+   ) {
+    // Les variables globales
+    let table = $('#' + NOM_TABLEAU);
+
+    table.on('click', '.viewBtn', function (e) {
+        e.preventDefault();
+        let $form = new FormData();
+        const id = this.dataset.id;
+        $form.append('id', id);
+        let URL_FETCH = "/" + URL + "/afficher/" + id;
+
+        fetch(URL_FETCH, {
+            method: 'POST',
+            body: $form
+        })
+            .then(reponse => reponse.json())
+            .then(json => traitementJson(json))
+            ;
+
+        const traitementJson = function (data) {
+            switch (data.code) {
+                case 'SUCCES':
+                    traitement_succes(data.html);
+                    break;
+            }
+        };
+
+        // Définition des fonctions
+        const traitement_succes = function (html) {
+            let contenu = "<ol>";
+            html.forEach((o, i) => {
+                contenu += "<li>" + o + "</li>";
+            });
+            contenu += "</ol>";
+
+            Swal.fire({
+                title: "Télécharger les fichiers",
+                html: contenu,
+                icon: "info",
+            });
+        };
+        
+    });
+}
+
+//------------------------------------------------------
+
+
+afficher_fichier(P_URL);
+affichage_champ_fichier(NOM_FORM);
 
 // Exécution de la fonction de l'action ajouter
 action_ajouter(NOM_FORM, P_URL, P_FORMULAIRE, P_TABLEAU);

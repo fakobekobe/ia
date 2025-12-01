@@ -14,7 +14,7 @@ abstract class Utilitaire
     public const ID_ANNEESCOLAIRE = 'id_anneescolaire';
     public const EXTENSIONS_IMAGES = ['jpg', 'jpeg', 'png', 'gif', 'tiff'];
     public const EXTENSIONS_FICHIERS = ['csv', 'txt'];
-    public const EXTENSIONS_DONNEES = ['jpg', 'jpeg', 'png', 'gif', 'tiff', 'jfif', 'txt', 'docx', 'xls', 'xlsx', 'pdf', 'mp4', 'mp3', 'movie'];
+    public const EXTENSIONS_DONNEES = ['jpg', 'jpeg', 'png', 'gif', 'tiff', 'jfif', 'txt', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'pdf', 'mp4', 'mp3', 'movie'];
     public const TAILLE_IMAGE = 10000000; // 10Mo
     public const TAILLE_FICHIER = 100000000; // 100Mo
     public const UPLOAD_ERR_OK = 0; 
@@ -459,9 +459,11 @@ abstract class Utilitaire
         return $tdata;
     }
 
-    public static function telecharger_cours(string $path) : string
+    public static function telecharger_fichier(string $path, string $url = "cours", string $texte = "", string $taille = "h1") : string
     {
-        return '<a href="/cours/telecharger/'. $path . '" class="text-info h1" title="Télécharger le fichier"><i class="typcn typcn-folder"></i></a>';
+        return <<<HTML
+        <a href="/{$url}/telecharger/{$path}" class="text-info {$taille}" title="Télécharger le fichier"><i class="typcn typcn-folder"></i> {$texte}</a>
+HTML; 
     }
 
 }

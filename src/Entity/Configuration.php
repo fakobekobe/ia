@@ -34,6 +34,12 @@ class Configuration
     #[ORM\Column(nullable: true)]
     private ?int $typeQuestionnaireQCM = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $typeQuestionnaireTEXTE = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $typeQuestionnaireFICHIER = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -107,6 +113,30 @@ class Configuration
     public function setTypeQuestionnaireQCM(?int $typeQuestionnaireQCM): static
     {
         $this->typeQuestionnaireQCM = $typeQuestionnaireQCM;
+
+        return $this;
+    }
+
+    public function getTypeQuestionnaireTEXTE(): ?int
+    {
+        return $this->typeQuestionnaireTEXTE;
+    }
+
+    public function setTypeQuestionnaireTEXTE(?int $typeQuestionnaireTEXTE): static
+    {
+        $this->typeQuestionnaireTEXTE = $typeQuestionnaireTEXTE;
+
+        return $this;
+    }
+
+    public function getTypeQuestionnaireFICHIER(): ?int
+    {
+        return $this->typeQuestionnaireFICHIER;
+    }
+
+    public function setTypeQuestionnaireFICHIER(?int $typeQuestionnaireFICHIER): static
+    {
+        $this->typeQuestionnaireFICHIER = $typeQuestionnaireFICHIER;
 
         return $this;
     }

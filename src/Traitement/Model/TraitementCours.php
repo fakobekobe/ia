@@ -36,7 +36,7 @@ class TraitementCours extends TraitementAbstrait
 
         foreach ($donnees[0] as $data) {
             $titre = ucfirst(string: htmlspecialchars(string: $data->getTitre()));
-            $fichier = Utilitaire::telecharger_cours(path: $data->getId());            
+            $fichier = Utilitaire::telecharger_fichier(path: $data->getId());            
 
             $date = $data->getDateHTML();
 

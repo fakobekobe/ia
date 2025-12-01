@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\FichierQuestionnaireRepository;
+use App\Traitement\Utilitaire\Utilitaire;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -49,5 +50,10 @@ class FichierQuestionnaire
         $this->questionnaire = $questionnaire;
 
         return $this;
+    }
+
+    public function getPathFichier() : string
+    {
+        return Utilitaire::getPathImage() . DIRECTORY_SEPARATOR . $this->getFichier();
     }
 }

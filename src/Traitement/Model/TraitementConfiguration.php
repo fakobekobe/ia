@@ -42,6 +42,8 @@ class TraitementConfiguration extends TraitementAbstrait
         $objet->setAdresse($data['adresse']);
         $objet->setAnneeCourante($data['anneeCourante'] ?: 1);
         $objet->setTypeQuestionnaireQCM($data['typeQuestionnaireQCM'] ?: 1);
+        $objet->setTypeQuestionnaireTEXTE($data['typeQuestionnaireTEXTE'] ?: 1);
+        $objet->setTypeQuestionnaireFICHIER($data['typeQuestionnaireFICHIER'] ?: 1);
 
         if(!$objet->getId())
         {

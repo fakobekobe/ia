@@ -178,7 +178,14 @@ class TraitementControlleur
                 // Gestion d'un seul select
                 if (count(value: $erreur) <= 1 && $erreur[$donnees['donnees'][2]['libelle']] && $donnees['donnees'][2]['objet']) {
                     $estValide = true;
-                    $objet = $donnees['donnees'][2]['objet'];
+                    $objet['objet'] = $donnees['donnees'][2]['objet'];
+                    $objet['fichiers'] = null;
+
+                    // On conserve les fichiers au cas ou ils existent
+                    $fichiers = $request->files->all();
+                    if ($fichiers['fichier'] ?? false) {
+                        $objet['fichiers'] = $fichiers;
+                    }
                 }
             }
 
@@ -244,17 +251,16 @@ class TraitementControlleur
         $retour['form'] = $form;
 
         if ($form->isSubmitted()) {
-            
+
             $objet = $form->getData();
             $estValide = true;
-            if($objet->getDenomination() === null OR $objet->getSigle() === null)
-            {
+            if ($objet->getDenomination() === null or $objet->getSigle() === null) {
                 $estValide = false;
             }
             $objet = ($request->request->all())['configuration'];
 
             // Initialisation du traitement
-            $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);          
+            $repository->initialiserTraitement(em: $em, form: $form, repository: $repository);
 
             // Appel et récupération des données de la méthode du traitement
             $retour['reponse'] = ($repository->getTraitement())->actionAjouter($estValide, $objet);
@@ -429,34 +435,33 @@ class TraitementControlleur
         $retour['form'] = $form;
 
         if ($request->isMethod(method: 'POST')) {
-            $id = $request->request->get(key: 'id'); 
+            $id = $request->request->get(key: 'id');
 
             // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
             $repository->initialiserTraitement(repository: $repository);
 
             // On récupère la liste des objets
-            $liste = $repository->findEvaluationEleve(id: $id);   
+            $liste = $repository->findEvaluationEleve(id: $id);
 
             function chaine_data(array $donnees, ServiceEntityRepository $repo): string
-            {        
+            {
                 $tab = "";
                 $i = 0;
                 $separateur = ';x;';
-                $nb = count(value: $donnees); 
+                $nb = count(value: $donnees);
 
-                foreach($donnees as $data)
-                {
+                foreach ($donnees as $data) {
                     $matricule = htmlspecialchars(string: $data['matricule']);
-                    $nomComplet = htmlspecialchars(string: $data['nomComplet']); 
-                    $note = $repo->findSommeNoteByEvaluationInscription($data['id_evaluation'], $data['id_inscription']);   
+                    $nomComplet = htmlspecialchars(string: $data['nomComplet']);
+                    $note = $repo->findSommeNoteByEvaluationInscription($data['id_evaluation'], $data['id_inscription']);
 
                     $i++;
-                    $v = ($i != $nb) ? '!x!':'';
-                    $tab .=  $i . $separateur . 
-                    $matricule . $separateur . 
-                    $nomComplet . $separateur . 
-                    $note . $separateur . 
-                    lien_a(id_evaluation: $data['id_evaluation'], id_inscription: $data['id_inscription']) . $v;
+                    $v = ($i != $nb) ? '!x!' : '';
+                    $tab .=  $i . $separateur .
+                        $matricule . $separateur .
+                        $nomComplet . $separateur .
+                        $note . $separateur .
+                        lien_a(id_evaluation: $data['id_evaluation'], id_inscription: $data['id_inscription']) . $v;
                 }
 
                 return $tab;
@@ -473,20 +478,18 @@ class TraitementControlleur
                 </form>
             </div>
 HTML;
-    }
+            }
 
-            if($liste)
-            {
+            if ($liste) {
                 $retour['reponse'] = new JsonResponse(data: [
                     'code' => 'SUCCES',
                     'html' => chaine_data(donnees: $liste, repo: $repository)
                 ]);
-            }else{
+            } else {
                 $retour['reponse'] =  new JsonResponse(data: [
                     'code' => 'ECHEC',
                 ]);
             }
-
         } else {
             $retour['reponse'] = null;
         }
@@ -503,7 +506,7 @@ HTML;
     {
         $critaire = $donnees[1] ?? [];
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
-        ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
+        ($donnees[0])->initialiserTraitement(repository: $donnees[0], em: $donnees[3] ?? null); // $donnees[0] = $objetRepo
 
         // On récupère la liste des objets
         $liste = ($donnees[0])->findBy(criteria: $critaire, orderBy: ['id' => "DESC"]);
@@ -532,55 +535,51 @@ HTML;
 
         // On récupère l'id de l'inscrit
         $inscription = ($donnees[0])->findInscription($donnees[1]);
-        $id_classe = $inscription->getClasse()->getId() ;
+        $id_classe = $inscription->getClasse()->getId();
 
         // On récupère la liste des objets
         $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "ASC"]);
-        
+
         // On récupère que les évaluations dans lesquelles l'élève n'a pas encore composé
         $liste_evaluation = [];
-        foreach($liste as $evaluation)
-        {
-            if(!($donnees[0])->findListeReponsesByEvaluationByInscription(id_evaluation: $evaluation->getId(), id_inscription: $inscription->getId()))
-            {
+        foreach ($liste as $evaluation) {
+            if (!($donnees[0])->findListeReponsesByEvaluationByInscription(id_evaluation: $evaluation->getId(), id_inscription: $inscription->getId())) {
                 $liste_evaluation[] = $evaluation;
             }
         }
 
 
         function chaine_data(array $donnees): string
-        {        
+        {
             $tab = "";
             $i = 0;
             $separateur = ';x;';
-            $nb = count(value: $donnees); 
+            $nb = count(value: $donnees);
 
-            foreach($donnees as $data)
-            {
+            foreach ($donnees as $data) {
                 $evaluation = htmlspecialchars(string: $data->getDescription());
                 $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplinefiliere()->getDiscipline()->getNom()));
                 $type = ucfirst(string: htmlspecialchars(string: $data->getTypeevaluation()->getType()));
-                
+
                 $dateDebut = $data->getDateAffichage();
                 $dateFin = $data->getDateFinAffichage();
                 $dateEnCours = (new DateTime())->format(format: 'd/m/Y');
-                
+
                 $lien = "";
 
-                if($dateEnCours >= $dateDebut and $dateEnCours <= $dateFin)
-                {
+                if ($dateEnCours >= $dateDebut and $dateEnCours <= $dateFin) {
                     $lien = lien_a(id: $data->getId());
-                }else{
+                } else {
                     $lien = lien_a_inactif();
                 }
 
                 $i++;
-                $v = ($i != $nb) ? '!x!':'';
-                $tab .=  $i . $separateur . 
-                $evaluation . $separateur . 
-                $type . $separateur . 
-                $discipline . $separateur . 
-                $lien . $v;
+                $v = ($i != $nb) ? '!x!' : '';
+                $tab .=  $i . $separateur .
+                    $evaluation . $separateur .
+                    $type . $separateur .
+                    $discipline . $separateur .
+                    $lien . $v;
             }
 
             return $tab;
@@ -597,29 +596,27 @@ HTML;
             </form>
         </div>
 HTML;
-    }
+        }
 
-    function lien_a_inactif(): string
+        function lien_a_inactif(): string
         {
             return <<<HTML
             <div class="d-sm-inline-flex">
                 <button class="btn btn-danger btn-block" title="Composer"><i class="typcn typcn-edit"></i></button>
             </div>
 HTML;
-    }
+        }
 
-        if($liste_evaluation)
-        {
+        if ($liste_evaluation) {
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
                 'html' => chaine_data(donnees: $liste_evaluation)
             ]);
-        }else{
+        } else {
             return new JsonResponse(data: [
                 'code' => 'ECHEC',
             ]);
         }
-        
     }
 
     public function liste_disponible(mixed ...$donnees): Response
@@ -632,45 +629,42 @@ HTML;
 
         // On récupère la liste des objets
         $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe], orderBy: ['id' => "DESC"]);
-        
+
         function chaine_data_2(array $donnees): string
-        {        
+        {
             $tab = "";
             $i = 0;
             $separateur = ';x;';
-            $nb = count(value: $donnees); 
+            $nb = count(value: $donnees);
 
-            foreach($donnees as $data)
-            {
+            foreach ($donnees as $data) {
                 $discipline = ucfirst(string: htmlspecialchars(string: $data->getDisciplineFiliere()->getDiscipline()->getNom()));
                 $professeur = htmlspecialchars(string: $data->getCours()->getProfesseur()->getNomComplet());
                 $titre = htmlspecialchars(string: $data->getCours()->getTitre());
-                $fichier = Utilitaire::telecharger_cours(path: $data->getCours()->getId());
-                
+                $fichier = Utilitaire::telecharger_fichier(path: $data->getCours()->getId());
+
                 $i++;
-                $v = ($i != $nb) ? '!x!':'';
-                $tab .=  $i . $separateur . 
-                $discipline . $separateur . 
-                $professeur . $separateur . 
-                $titre . $separateur . 
-                $fichier .  $v;
+                $v = ($i != $nb) ? '!x!' : '';
+                $tab .=  $i . $separateur .
+                    $discipline . $separateur .
+                    $professeur . $separateur .
+                    $titre . $separateur .
+                    $fichier .  $v;
             }
 
             return $tab;
         }
 
-        if($liste)
-        {
+        if ($liste) {
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
                 'html' => chaine_data_2(donnees: $liste)
             ]);
-        }else{
+        } else {
             return new JsonResponse(data: [
                 'code' => 'ECHEC',
             ]);
         }
-        
     }
 
     public function liste_resultat(mixed ...$donnees): Response
@@ -680,11 +674,11 @@ HTML;
 
         // On récupère l'id de l'inscrit
         $inscription = ($donnees[0])->findInscription($donnees[1]);
-        $id_classe = $inscription->getClasse()->getId() ;
+        $id_classe = $inscription->getClasse()->getId();
 
         // On récupère la liste des objets
         $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "DESC"]);
-        
+
         // On récupère que les évaluations dans lesquelles l'élève n'a pas encore composé
         $liste_questionnaires = [];
         $liste_correction = [];
@@ -693,18 +687,16 @@ HTML;
         $note = 0;
         $somme_note = 0;
         $nb_reponse = 0;
-        $id_type_questionnaire = $donnees[4]; 
+        $id_type_questionnaire = $donnees[4];
         $reponse = [];
         $cpt = 0;
         $date_du_jour = (new DateTime)->format(format: 'd/m/Y');
 
-        foreach($liste as $evaluation)
-        {
+        foreach ($liste as $evaluation) {
             $somme_note = 0;
 
             $reponse = ($donnees[0])->findListeReponsesByEvaluationByInscription(id_evaluation: $evaluation->getId(), id_inscription: $inscription->getId());
-            if($reponse)
-            {
+            if ($reponse) {
                 // On vérifie si la période d'affichage est arrivée
                 // if($date_du_jour <= $evaluation->getDateFinAffichage())
                 // {
@@ -712,36 +704,30 @@ HTML;
                 // }
 
                 $liste_questionnaires = ($donnees[0])->getQuestionnaires(id_evaluation: $evaluation->getId());
-                
+
                 $nb_questionnaire = count(value: $liste_questionnaires);
                 $note = $evaluation->getBareme() / $nb_questionnaire;
                 $note = round(num: $note, precision: 2);
 
-                foreach($liste_questionnaires as $questionnaire)
-                {
+                foreach ($liste_questionnaires as $questionnaire) {
                     $liste_reponses = ($donnees[0])->findListeReponsesByQuestionnaireByInscription(id_evaluation: $evaluation->getId(), id_questionnaire: $questionnaire['id_questionnaire'], id_inscription: $inscription->getId());
 
-                    if($questionnaire['id_type_questionnaire'] != $id_type_questionnaire)
-                    {
+                    if ($questionnaire['id_type_questionnaire'] != $id_type_questionnaire) {
                         $somme_note += ($liste_reponses[0])->getNote();
                         continue; // On passe au questionnaire suivant
                     }
-                    
+
                     $liste_correction = ($donnees[0])->findListeCorrectionsByQuestionnaire($questionnaire['id_questionnaire']);
                     $nb_reponse = count(value: $liste_reponses);
 
-                    if($nb_reponse > 1)
-                    {
+                    if ($nb_reponse > 1) {
                         $note /= $nb_reponse;
                         $note = round(num: $note, precision: 2);
                     }
 
-                    foreach($liste_reponses as $reponse)
-                    {
-                        foreach($liste_correction as $correction)
-                        {
-                            if($reponse->getProposition()->getId() == $correction->getProposition()->getId())
-                            {
+                    foreach ($liste_reponses as $reponse) {
+                        foreach ($liste_correction as $correction) {
+                            if ($reponse->getProposition()->getId() == $correction->getProposition()->getId()) {
                                 // On modifie la réponse pour ajouter la note
                                 $reponse->setNote($note);
                                 ($donnees[3])->flush();
@@ -760,27 +746,26 @@ HTML;
         }
 
         function chaine_data(array $donnees): string
-        {        
+        {
             $tab = "";
             $i = 0;
             $separateur = ';x;';
-            $nb = count(value: $donnees); 
+            $nb = count(value: $donnees);
 
-            foreach($donnees as $data)
-            {
+            foreach ($donnees as $data) {
                 $evaluation = htmlspecialchars(string: ($data['evaluation'])->getDescription());
                 $discipline = ucfirst(string: htmlspecialchars(string: ($data['evaluation'])->getDisciplinefiliere()->getDiscipline()->getNom()));
                 $type = ucfirst(string: htmlspecialchars(string: ($data['evaluation'])->getTypeevaluation()->getType()));
                 $note = $data['note'];
 
                 $i++;
-                $v = ($i != $nb) ? '!x!':'';
-                $tab .=  $i . $separateur . 
-                $evaluation . $separateur . 
-                $type . $separateur . 
-                $discipline . $separateur . 
-                $note . $separateur . 
-                lien_a(id: ($data['evaluation'])->getId()) . $v;
+                $v = ($i != $nb) ? '!x!' : '';
+                $tab .=  $i . $separateur .
+                    $evaluation . $separateur .
+                    $type . $separateur .
+                    $discipline . $separateur .
+                    $note . $separateur .
+                    lien_a(id: ($data['evaluation'])->getId()) . $v;
             }
 
             return $tab;
@@ -801,20 +786,18 @@ HTML;
             </form>
         </div>
 HTML;
-    }
+        }
 
-        if($liste)
-        {
+        if ($liste) {
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
                 'html' => chaine_data(donnees: $liste_evaluations)
             ]);
-        }else{
+        } else {
             return new JsonResponse(data: [
                 'code' => 'ECHEC',
             ]);
         }
-        
     }
 
     /**
@@ -897,6 +880,46 @@ HTML;
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
         return ($objetRepo->getTraitement())->actionModifier($objet, $is_select, $userPasswordHasher);
+    }
+
+    public function modifier_questionnaire(
+        ServiceEntityRepository $objetRepo,
+        EntityManagerInterface $em,
+        Request $request,
+        int $id,
+        string $formType,
+        string $nomFormulaire = "form_type",
+        mixed $mixe = null,
+    ): Response {
+        $objet = $objetRepo->findOneBy(criteria: ['id' => $id]);
+        $form = $this->formFactory->create(type: $formType, data: $objet, options: [
+            'attr' => ['id' => $nomFormulaire]
+        ]);
+
+        $form->handleRequest(request: $request);
+        $is_select = false;
+        $data = null;
+
+        //Gestion du cas du select lorsque la variable $mixe existe ----------------------  
+        $erreur = Utilitaire::getErreur(form: $form);
+        if (count(value: $erreur) <= 1 && $erreur[$mixe['libelle']] && $mixe['objet']) {
+            $objet->setFiliere($mixe['objet']);
+            $data['objet'] = $objet;
+            $data['fichiers'] = null;
+            $is_select = true;
+
+            // On conserve les fichiers au cas ou ils existent
+            $fichiers = $request->files->all();
+            if ($fichiers['fichier'] ?? false) {
+                $data['fichiers'] = $fichiers;
+            }
+        }
+        // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
+        $objetRepo->initialiserTraitement(form: $form, em: $em, repository: $objetRepo);
+
+        // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
+        // Ensuite on appelle la méthode appropriée pour traiter l'action
+        return ($objetRepo->getTraitement())->actionModifier($is_select, $data);
     }
 
     public function modifier_cours_classe(
@@ -1084,12 +1107,11 @@ HTML;
         // On appelle la méthode getTraitement qui nous retourne un objet de type traitementInterface
         // Ensuite on appelle la méthode appropriée pour traiter l'action
 
-        if($label == 'Période')
-        {
+        if ($label == 'Période') {
             $classe = $objetRepo->getClasse($id);
             $id = $classe->getFiliere()->getFiliere()->getCycle()->getId();
             return $objetRepo->actionSelect(label: $label, mixe: $id);
-        }else{
+        } else {
             $id_classe = $request->request->get(key: 'id_classe');
             return $objetRepo->actionSelect(label: $label, mixe: [$id, $id_classe]);
         }

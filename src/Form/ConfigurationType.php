@@ -63,6 +63,34 @@ class ConfigurationType extends AbstractType
                     new NotBlank,
                 ],
             ])
+            ->add(child: 'typeQuestionnaireTEXTE', type: EntityType::class, options: [
+                'class' => TypeQuestionnaire::class,                
+                'choice_label' => 'type',
+                'mapped' => false,
+                'label' => 'Type questionnaire TEXTE',
+                'placeholder' => '--- Type questionnaire ---',
+                'required' => false,
+                'attr' => [
+                    'class' => 'form-control',
+                ],
+                'constraints' => [
+                    new NotBlank,
+                ],
+            ])
+            ->add(child: 'typeQuestionnaireFICHIER', type: EntityType::class, options: [
+                'class' => TypeQuestionnaire::class,                
+                'choice_label' => 'type',
+                'mapped' => false,
+                'label' => 'Type questionnaire FICHIER',
+                'placeholder' => '--- Type questionnaire ---',
+                'required' => false,
+                'attr' => [
+                    'class' => 'form-control',
+                ],
+                'constraints' => [
+                    new NotBlank,
+                ],
+            ])
         ;
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Configuration;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,7 +15,9 @@ use Doctrine\Persistence\ManagerRegistry;
 use App\Form\QuestionnaireType;
 use App\Form\PropositionType;
 use App\Form\CorrectionType;
+use App\Traitement\Utilitaire\Utilitaire;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path:'/questionnaire')]
@@ -42,7 +45,7 @@ final class QuestionnaireController extends AbstractController
         // Gestion du cas du champ select ----------------------
         $filiere = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'questionnaire', champ: 'filiere');         
         //-----------------------------------------------------------------
-
+        
         $contenu = $this->controlleur->ajouter_questionnaire(
             request: $request, 
             repository: $this->repository, 
@@ -58,9 +61,15 @@ final class QuestionnaireController extends AbstractController
         {
             return $contenu['reponse'];
         }else{
+            // On récupère l'id_type_questionnaire_fichier
+            $configuration_repo = $this->em->getRepository(className: Configuration::class);
+            $configuration = $configuration_repo->findOneBy(['id' => 1]);
+            $id_type_questionnaire_fichier = $configuration ? $configuration->getTypeQuestionnaireFICHIER() : 0 ;
+            
             return $this->render(view: 'questionnaire/index.html.twig', parameters: [
             'form_questionnaire' => $contenu['form_questionnaire']->createView(),
             'form_proposition' => $contenu['form_proposition']->createView(),
+            'id_type_questionnaire_fichier' => $id_type_questionnaire_fichier,
             ]);
         }
         
@@ -72,7 +81,7 @@ final class QuestionnaireController extends AbstractController
         /**
          * Cette fonction liste du controller permet la gestion du retour de la liste des objets
          */
-        return $this->controlleur->liste($this->repository, null);
+        return $this->controlleur->liste($this->repository, null, null, $this->em);
     }
 
     #[Route(path: '/check/{id}', name: self::PREFIX_NAME . '_check', methods: ["POST"] , requirements: ['id' => '[0-9]+'])]
@@ -91,15 +100,14 @@ final class QuestionnaireController extends AbstractController
         $filiere = $this->getObjetSelect(request: $request, repo: $this->repository, formType: 'questionnaire', champ: 'filiere');         
         //-----------------------------------------------------------------
 
-        return $this->controlleur->modifier(
+        return $this->controlleur->modifier_questionnaire(
             objetRepo: $this->repository, 
             em: $this->em,  
             request: $request, 
             id: $id,
             formType: self::TYPEFORM,
             nomFormulaire : "questionnaire_type",
-            mixe: $filiere,
-            propriete: 'Filiere',
+            mixe: $filiere
         );       
     }
 
@@ -153,6 +161,35 @@ final class QuestionnaireController extends AbstractController
             
         } 
         return $objet;
+    }
+
+    #[Route(path:'/afficher/{id}', name: self::PREFIX_NAME . "_afficher", methods: ["POST"], requirements: ['id' => '[0-9]+'])]
+    public function afficher(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet d'afficher la liste des fichier_questionnnaire selon l'id questionnaire
+         */
+        $retour = [];
+        $liste = $this->repository->getListeFichierQuestionnaireByQuestionnaire(id_questionnaire: $id);
+        foreach($liste as $fichier)
+        {
+            $retour[] = Utilitaire::telecharger_fichier(path: $fichier->getId(), url: "questionnaire", texte: $fichier->getFichier(), taille: "h4");
+        }
+
+        return new JsonResponse(data: ['code' => 'SUCCES', 'html' => $retour]);
+    }
+
+    #[Route(path:'/telecharger/{id}', name: self::PREFIX_NAME . "_telecharger", methods: ["GET", "POST"], requirements: ['id' => '[0-9]+'])]
+    public function telecharger(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet le téléchargement de fichier
+         * use Symfony\Component\HttpFoundation\BinaryFileResponse;
+         * $this->file() est une méthode de BinaryFileResponse
+         * $objet->getPathFichier() est le chemin absolu du fichier
+         */
+        $objet = $this->repository->getFichierQuestionnaireById(id_fichier_questionnaire: $id);
+        return $this->file(file: $objet->getPathFichier());
     }
 
 }

@@ -73,6 +73,8 @@ final class ConfigurationController extends AbstractController
             $data['adresse'] = $objet->getAdresse();
             $data['anneeCourante'] = $objet->getAnneeCourante();
             $data['typeQuestionnaireQCM'] = $objet->getTypeQuestionnaireQCM();
+            $data['typeQuestionnaireTEXTE'] = $objet->getTypeQuestionnaireTEXTE();
+            $data['typeQuestionnaireFICHIER'] = $objet->getTypeQuestionnaireFICHIER();
         }
 
         return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $data]);

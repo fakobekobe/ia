@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Questionnaire;
 use App\Entity\Proposition;
 use App\Entity\Correction;
+use App\Entity\FichierQuestionnaire;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\Filiere;
@@ -55,6 +56,12 @@ class QuestionnaireRepository extends ServiceEntityRepository
         return $this->getRepository()->new();
     }
 
+    public function fichier_questionnaire() : FichierQuestionnaire
+    {
+        $this->setRepository(repository: new FichierQuestionnaireRepository(registry: $this->registry));
+        return $this->getRepository()->new();
+    }
+
     public function findSelect(int $id) : ?Filiere
     {
         $this->setRepository(repository: new FiliereRepository(registry: $this->registry));
@@ -95,5 +102,17 @@ class QuestionnaireRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    public function getListeFichierQuestionnaireByQuestionnaire(int $id_questionnaire): array
+    {
+        $this->setRepository(repository: new FichierQuestionnaireRepository(registry: $this->registry));
+        return $this->getRepository()->getListeFichierQuestionnaireByQuestionnaire(id_questionnaire: $id_questionnaire);
+    }
+
+    public function getFichierQuestionnaireById(int $id_fichier_questionnaire): ?FichierQuestionnaire
+    {
+        $this->setRepository(repository: new FichierQuestionnaireRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(['id' => $id_fichier_questionnaire]);
     }
 }

@@ -16,6 +16,16 @@ class FichierQuestionnaireRepository extends ServiceEntityRepository
         parent::__construct($registry, FichierQuestionnaire::class);
     }
 
+    public function new(): FichierQuestionnaire
+    {
+        return new FichierQuestionnaire;
+    }
+
+    public function getListeFichierQuestionnaireByQuestionnaire(int $id_questionnaire): array
+    {
+        return $this->findBy(criteria: ['questionnaire' => $id_questionnaire]);
+    }
+
     //    /**
     //     * @return FichierQuestionnaire[] Returns an array of FichierQuestionnaire objects
     //     */
