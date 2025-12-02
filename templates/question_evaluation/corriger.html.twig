@@ -66,6 +66,17 @@
 												</div>
 											{% endfor %}
 
+										{% elseif (d.id_type_questionnaire == id_type_questionnaire_fichier) %}
+
+											{% for lien in d.fichier %}
+												<div class="col-md-12">
+													<div class="d-flex">
+														{{puce_alphabet(loop.index0)}}&#41;
+														{{lien|raw}}
+													</div>
+												</div>
+											{% endfor %}
+
 										{% else %}
 											<div class="col-md-12">
 												<textarea class="form-control" 

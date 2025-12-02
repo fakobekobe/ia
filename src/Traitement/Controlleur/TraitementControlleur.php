@@ -472,7 +472,7 @@ class TraitementControlleur
                 $crftoken = "{{ csrf_token('_auth$id_evaluation') }}";
                 return <<<HTML
             <div class="d-sm-inline-flex">
-                <form method="POST" action="/question-evaluation/corriger/$id_evaluation/$id_inscription">
+                <form method="POST" action="/question-evaluation/corriger/$id_evaluation/$id_inscription" target="_blank">
                     <button class="btn btn-success btn-block" title="Corriger"><i class="typcn typcn-edit"></i></button>
                     <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="$crftoken">
                 </form>
@@ -705,10 +705,10 @@ HTML;
             $reponse = ($donnees[0])->findListeReponsesByEvaluationByInscription(id_evaluation: $evaluation->getId(), id_inscription: $inscription->getId());
             if ($reponse) {
                 // On vérifie si la période d'affichage est arrivée
-                // if($date_du_jour <= $evaluation->getDateFinAffichage())
-                // {
-                //     continue;
-                // }
+                if($date_du_jour <= $evaluation->getDateFinAffichage())
+                {
+                    continue;
+                }
 
                 $liste_questionnaires = ($donnees[0])->getQuestionnaires(id_evaluation: $evaluation->getId());
 

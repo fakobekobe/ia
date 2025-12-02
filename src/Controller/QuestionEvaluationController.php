@@ -370,7 +370,7 @@ final class QuestionEvaluationController extends AbstractController
         // On récupère la liste des propositions par questionnaire
         foreach ($questionnaireEvaluation as $question) {
             $liste_propositions = $this->repository->getListePropositions(id_questionnaire: $question['id_questionnaire']);
-            $donnees[] = [
+            $donnees[$cpt] = [
                 'id_question_evaluation' => $question['id_question_evaluation'],
                 'question' => $question['question'],
                 'id_type_questionnaire' => (int)$question['id_type_questionnaire'],
@@ -379,6 +379,18 @@ final class QuestionEvaluationController extends AbstractController
 
             $liste_reponses = $this->repository->findListeReponsesByQuestionnaireByInscription(id_evaluation: $id_evaluation, id_questionnaire: $question['id_questionnaire'], id_inscription: $id_inscription);
             $id_reponses[] = ($liste_reponses[0])->getId();
+
+            if ((int)$question['id_type_questionnaire'] == $this->type_questionnaire_fichier) {
+                $liste_fichier = [];
+
+                $liste = $this->repository->getListeFichierReponseByReponse(id_reponse: ($liste_reponses[0])->getId());
+
+                foreach ($liste as $fichier) {
+                    $liste_fichier[] = Utilitaire::telecharger_fichier(path: $fichier->getId(), url: "question-evaluation", texte: $fichier->getFichier(), taille: "h4");
+                }
+
+                $donnees[$cpt]['fichier'] = $liste_fichier;
+            }            
 
             // On ajoute les id des propositions
             if ($liste_propositions) {
@@ -398,6 +410,7 @@ final class QuestionEvaluationController extends AbstractController
             'evaluation' => $evaluation,
             'data' => $donnees,
             'id_type_questionnaire' => $this->type_questionnaire,
+            'id_type_questionnaire_fichier' => $this->type_questionnaire_fichier,
             'liste_id_reponses' => $liste_id_reponses,
             'liste_questionnaires' => $liste_questionnaires,
             'id_reponses' => $id_reponses,
@@ -422,5 +435,18 @@ final class QuestionEvaluationController extends AbstractController
         $path = '/evaluation/correction'; // Path de la redirection
 
         return new JsonResponse(data: ['code' => 'SUCCES', 'data' => $path]);
+    }
+
+    #[Route(path:'/telecharger/{id}', name: self::PREFIX_NAME . "_telecharger", methods: ["GET", "POST"], requirements: ['id' => '[0-9]+'])]
+    public function telecharger(int $id): Response
+    {
+        /**
+         * Cette méthode du controller permet le téléchargement de fichier
+         * use Symfony\Component\HttpFoundation\BinaryFileResponse;
+         * $this->file() est une méthode de BinaryFileResponse
+         * $objet->getPathFichier() est le chemin absolu du fichier
+         */
+        $objet = $this->repository->getFichierReponseById(id_fichier_reponse: $id);
+        return $this->file(file: $objet->getPathFichier());
     }
 }
