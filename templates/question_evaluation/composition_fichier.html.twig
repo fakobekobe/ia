@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Composition' %}
+
+{% block body %}
+	<div class="content-wrapper">
+		<div class="row pb-3">
+			<div class="col-md-6">
+				<h5 class="mb-0 font-weight-bold">
+					{{evaluation.getTypeevaluation().getType()}}
+					du
+					{{evaluation.getDateAffichage()}}
+					au
+					{{evaluation.getDateFinAffichage()}}
+				</h5>
+				<h5 class="mb-0 font-weight-bold">
+					Barème : /
+					{{evaluation.getBareme()}}
+				</h5>
+			</div>
+			<div class="col-md-6"></div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-12 d-flex grid-margin stretch-card">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-center">
+							<h4 class="mb-3" style="text-decoration: underline;">QUESTIONS</h4>
+						</div>
+
+						<!-- Début des questions -->
+						<input type="hidden" id="nombre_question" value="{{data|length}}">
+						<input type="hidden" id="id_evaluation" value="{{evaluation.getId()}}">
+						<div>
+							{% for i, d in data %}
+								<div class="row mb-3">
+									<div class="col-md-12">
+										<h5>{{loop.index}}&#41;
+											{{d.question}}</h5>
+									</div>
+									<div class="row ml-3">
+
+										{% if (d.id_type_questionnaire == id_type_questionnaire) %}
+
+											{% for p in d.proposition %}
+												<div class="col-md- mr-3">
+													<div class="d-flex">
+														{{puce_alphabet(loop.index0)}}&#41;
+														{{p.contenu}}
+														<div class="custom-control custom-checkbox small ml-2">
+															<input type="checkbox" class="custom-control-input check{{i}}" name="check{{i}}{{loop.index}}" id="check{{i}}{{loop.index}}" value="{{p.id}}">
+															<label class="custom-control-label" for="check{{i}}{{loop.index}}"></label>
+														</div>
+													</div>
+												</div>
+											{% endfor %}
+
+										{% elseif (d.id_type_questionnaire == id_type_questionnaire_fichier) %}
+
+											{% for lien in d.fichier %}
+												<div class="col-md-12">
+													<div class="d-flex">
+														{{puce_alphabet(loop.index0)}}&#41;
+														{{lien|raw}}
+													</div>
+												</div>
+											{% endfor %}
+
+											<!-- Formulaire d'envoi des fichiers -->
+											<div class="form-group mt-3">
+												<label for="fichier{{i}}" class="drop-container" >
+													<span class="drop-title">Déposez les fichiers ici</span>
+													ou
+													<input type="file" name="fichier{{i}}[]" id="fichier{{i}}" multiple>
+												</label>
+											</div>
+
+										{% else %}
+											<div class="col-md-12">
+												<textarea class="form-control" rows="5" cols="100%" name="texte{{i}}" id="texte{{i}}" placeholder="Réponse"></textarea>
+											</div>
+										{% endif %}
+
+
+									</div>
+								</div>
+							{% endfor %}
+						</div>
+						<!-- Fin des questions -->
+
+					</div>
+					<div class="card-footer row justify-content-between">
+						<div class="col-md-6">
+							<button id="terminer" type="button" class="btn btn-success h1 btn-block">TERMINER</button>
+						</div>
+						<div class="col-md-6">
+							<a href="{{path('app_evaluation_courante')}}" class="btn btn-danger h1 btn-block">FERMER</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	<script src="{{ asset('js/view/composition_fichier.js') }}"></script>
+{% endblock %}

@@ -48,6 +48,12 @@ class ConfigurationRepository extends ServiceEntityRepository
         return $config ? $config->getTypeQuestionnaireQCM() : 1;
     }
 
+    public function getIdTypeQuestionnaireFichier() : int
+    {
+        $config = $this->getConfiguration();
+        return $config ? $config->getTypeQuestionnaireFICHIER() : 1;
+    }
+
     public function initialiserTraitement(
         ?EntityManagerInterface $em = null, 
         ?FormInterface $form = null, 

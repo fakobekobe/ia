@@ -16,6 +16,16 @@ class FichierReponseRepository extends ServiceEntityRepository
         parent::__construct($registry, FichierReponse::class);
     }
 
+    public function new(): FichierReponse
+    {
+        return new FichierReponse;
+    }
+
+    public function getListeFichierReponseByReponse(int $id_reponse): array
+    {
+        return $this->findBy(criteria: ['reponse' => $id_reponse]);
+    }
+
     //    /**
     //     * @return FichierReponse[] Returns an array of FichierReponse objects
     //     */

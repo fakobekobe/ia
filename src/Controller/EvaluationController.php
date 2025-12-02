@@ -201,7 +201,8 @@ final class EvaluationController extends AbstractController
         $id_user = $this->getUser()->getId();
         $id_anneecourante = $this->repository->findAnneeAcademique()->getId();
         $id_type_questionnaire = $this->repository->getIdTypeQuestionnaire();
-        return $this->controlleur->liste_resultat($this->repository, $id_user, $id_anneecourante, $this->em, $id_type_questionnaire);
+        $id_type_questionnaire_fichier = $this->repository->getIdTypeQuestionnaireFichier();
+        return $this->controlleur->liste_resultat($this->repository, $id_user, $id_anneecourante, $this->em, $id_type_questionnaire, $id_type_questionnaire_fichier);
     }
 
     //------------------- GESTION DE LA CORRECTION DES EVALUATIONS ------------------------

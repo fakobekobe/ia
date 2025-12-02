@@ -13,6 +13,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\AnneeAcademique;
 use App\Entity\Classe;
 use App\Entity\DisciplineFiliere;
+use App\Entity\FichierReponse;
 use App\Entity\FiliereAnneeCourante;
 use App\Entity\PeriodeAcademique;
 use App\Entity\Proposition;
@@ -117,6 +118,12 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
         $this->setRepository(repository: new ConfigurationRepository(registry: $this->registry));
         return $this->getRepository()->getIdTypeQuestionnaire();
     }
+    
+    public function getIdTypeQuestionnaireFichier() : int
+    {   
+        $this->setRepository(repository: new ConfigurationRepository(registry: $this->registry));
+        return $this->getRepository()->getIdTypeQuestionnaireFichier();
+    }
 
     public function findEvaluation(int $id) : ?Evaluation
     {   
@@ -128,6 +135,12 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
     {   
         $this->setRepository(repository: new QuestionnaireRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id]);
+    }
+
+    public function getListeFichierQuestionnaireByQuestionnaire(int $id_questionnaire): array
+    {   
+        $this->setRepository(repository: new QuestionnaireRepository(registry: $this->registry));
+        return $this->getRepository()->getListeFichierQuestionnaireByQuestionnaire(id_questionnaire: $id_questionnaire);
     }
 
     public function findOrdre(int $id) : ?Ordre
@@ -223,6 +236,24 @@ class QuestionEvaluationRepository extends ServiceEntityRepository
     {
         $this->setRepository(repository: new ReponseRepository(registry: $this->registry));
         return $this->getRepository()->findOneBy(criteria: ['id' => $id_reponse]);
+    }
+
+    public function fichier_reponse() : FichierReponse
+    {
+        $this->setRepository(repository: new FichierReponseRepository(registry: $this->registry));
+        return $this->getRepository()->new();
+    }
+
+    public function getListeFichierReponseByReponse(int $id_reponse): array
+    {
+        $this->setRepository(repository: new FichierReponseRepository(registry: $this->registry));
+        return $this->getRepository()->getListeFichierReponseByReponse(id_reponse: $id_reponse);
+    }
+
+    public function getFichierReponseById(int $id_fichier_reponse): ?FichierReponse
+    {
+        $this->setRepository(repository: new FichierReponseRepository(registry: $this->registry));
+        return $this->getRepository()->findOneBy(['id' => $id_fichier_reponse]);
     }
     
 }

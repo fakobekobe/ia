@@ -530,6 +530,9 @@ HTML;
 
     public function liste_courante(mixed ...$donnees): Response
     {
+        // La variable
+        $date_du_jour = new DateTime;
+
         // On instancie un objet qui hérite de TraitementInterface pour gérer le traitement
         ($donnees[0])->initialiserTraitement(repository: $donnees[0]); // $donnees[0] = $objetRepo
 
@@ -538,16 +541,19 @@ HTML;
         $id_classe = $inscription->getClasse()->getId();
 
         // On récupère la liste des objets
-        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "ASC"]);
+        $liste = ($donnees[0])->findBy(criteria: ['classe' => $id_classe, 'anneeacademique' => $donnees[2]], orderBy: ['date' => "DESC"]);
 
         // On récupère que les évaluations dans lesquelles l'élève n'a pas encore composé
         $liste_evaluation = [];
         foreach ($liste as $evaluation) {
             if (!($donnees[0])->findListeReponsesByEvaluationByInscription(id_evaluation: $evaluation->getId(), id_inscription: $inscription->getId())) {
-                $liste_evaluation[] = $evaluation;
+
+                // On récupère les évaluations en cours
+                if (date_diff(baseObject: $date_du_jour, targetObject: $evaluation->getDateFin())->invert == 0) {
+                    $liste_evaluation[] = $evaluation;
+                }
             }
         }
-
 
         function chaine_data(array $donnees): string
         {
@@ -688,6 +694,7 @@ HTML;
         $somme_note = 0;
         $nb_reponse = 0;
         $id_type_questionnaire = $donnees[4];
+        $id_type_questionnaire_fichier = $donnees[5];
         $reponse = [];
         $cpt = 0;
         $date_du_jour = (new DateTime)->format(format: 'd/m/Y');
@@ -745,7 +752,7 @@ HTML;
             }
         }
 
-        function chaine_data(array $donnees): string
+        function chaine_data(array $donnees, $repository, int $id_type_q_f): string
         {
             $tab = "";
             $i = 0;
@@ -758,6 +765,8 @@ HTML;
                 $type = ucfirst(string: htmlspecialchars(string: ($data['evaluation'])->getTypeevaluation()->getType()));
                 $note = $data['note'];
 
+                $lien = id_type_questionnaire_fichier(repository: $repository, id_evaluation: ($data['evaluation'])->getId(), tqf: $id_type_q_f) ? '' : lien_a(id: ($data['evaluation'])->getId());
+
                 $i++;
                 $v = ($i != $nb) ? '!x!' : '';
                 $tab .=  $i . $separateur .
@@ -765,7 +774,7 @@ HTML;
                     $type . $separateur .
                     $discipline . $separateur .
                     $note . $separateur .
-                    lien_a(id: ($data['evaluation'])->getId()) . $v;
+                    $lien . $v;
             }
 
             return $tab;
@@ -788,10 +797,23 @@ HTML;
 HTML;
         }
 
+        function id_type_questionnaire_fichier($repository, int $id_evaluation, int $tqf): bool
+        {
+            $retour = false;
+            $liste_q = $repository->getQuestionnaires(id_evaluation: $id_evaluation);
+            foreach ($liste_q as $q) {
+                if ($q['id_type_questionnaire'] == $tqf) {
+                    $retour = true;
+                    break;
+                }
+            }
+            return $retour;
+        }
+
         if ($liste) {
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
-                'html' => chaine_data(donnees: $liste_evaluations)
+                'html' => chaine_data(donnees: $liste_evaluations, repository: $donnees[0], id_type_q_f: $id_type_questionnaire_fichier)
             ]);
         } else {
             return new JsonResponse(data: [

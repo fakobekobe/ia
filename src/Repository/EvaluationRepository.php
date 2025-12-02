@@ -107,6 +107,12 @@ class EvaluationRepository extends ServiceEntityRepository
         return $this->getRepository()->getIdTypeQuestionnaire();
     }
 
+    public function getIdTypeQuestionnaireFichier() : int
+    {   
+        $this->setRepository(repository: new ConfigurationRepository(registry: $this->registry));
+        return $this->getRepository()->getIdTypeQuestionnaireFichier();
+    }
+
     public function findOptionsById(array $id) : array
     {
         $anneeCourante = $this->findAnneeAcademique();
