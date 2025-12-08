@@ -38,8 +38,8 @@ class DisciplineFiliereRepository extends ServiceEntityRepository
     }
 
     /**
-    * findDisciplineByFiliere permet de récupérer la liste des DisciplineFiliere selon l'ID de la FiliereAnneeScolaire
-    * @var $id_filiere est l'ID de la FiliereAnneeScolaire à rechercher
+    * findOptionsById permet de récupérer la liste des DisciplineFiliere selon l'ID de la FiliereAnneeScolaire
+    * @var $id est l'ID de la FiliereAnneeScolaire à rechercher
     * @return DisciplineFiliere[] Un tableau de DisciplineFiliere
     */
 

@@ -48,7 +48,7 @@ class DisciplineFiliereProfesseurRepository extends ServiceEntityRepository
     public function getListeDisciplines(int $id_filiere) : array
     {
         $this->setRepository(repository: new DisciplineFiliereRepository(registry: $this->registry));
-        return $this->getRepository()->findDisciplineByFiliere(id_filiere: $id_filiere);
+        return $this->getRepository()->findOptionsById(id: $id_filiere);
     }
 
     /**
