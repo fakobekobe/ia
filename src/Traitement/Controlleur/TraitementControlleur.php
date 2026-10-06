@@ -750,9 +750,9 @@ HTML;
                 $liste_evaluations[$cpt]['note'] = $somme_note;
                 $cpt++;
             }
-        }
+        } 
 
-        function chaine_data(array $donnees, $repository, int $id_type_q_f): string
+        function chaine_data_3(array $donnees, mixed $repository, int $id_type_q_f): string
         {
             $tab = "";
             $i = 0;
@@ -765,7 +765,7 @@ HTML;
                 $type = ucfirst(string: htmlspecialchars(string: ($data['evaluation'])->getTypeevaluation()->getType()));
                 $note = $data['note'];
 
-                $lien = id_type_questionnaire_fichier(repository: $repository, id_evaluation: ($data['evaluation'])->getId(), tqf: $id_type_q_f) ? '' : lien_a(id: ($data['evaluation'])->getId());
+                $lien = id_type_questionnaire_fichier(repository: $repository, id_evaluation: ($data['evaluation'])->getId(), tqf: $id_type_q_f) ? '' : lien_a_2(id: ($data['evaluation'])->getId());
 
                 $i++;
                 $v = ($i != $nb) ? '!x!' : '';
@@ -780,7 +780,20 @@ HTML;
             return $tab;
         }
 
-        function lien_a(int $id): string
+        function id_type_questionnaire_fichier(mixed $repository, int $id_evaluation, int $tqf): bool
+        {
+            $retour = false;
+            $liste_q = $repository->getQuestionnaires(id_evaluation: $id_evaluation);
+            foreach ($liste_q as $q) {
+                if ($q['id_type_questionnaire'] == $tqf) {
+                    $retour = true;
+                    break;
+                }
+            }
+            return $retour;
+        }
+
+        function lien_a_2(int $id): string
         {
             $crftoken = "{{ csrf_token('_auth$id') }}";
             return <<<HTML
@@ -797,23 +810,10 @@ HTML;
 HTML;
         }
 
-        function id_type_questionnaire_fichier($repository, int $id_evaluation, int $tqf): bool
-        {
-            $retour = false;
-            $liste_q = $repository->getQuestionnaires(id_evaluation: $id_evaluation);
-            foreach ($liste_q as $q) {
-                if ($q['id_type_questionnaire'] == $tqf) {
-                    $retour = true;
-                    break;
-                }
-            }
-            return $retour;
-        }
-
-        if ($liste) {
+        if ($liste_evaluations) {
             return new JsonResponse(data: [
                 'code' => 'SUCCES',
-                'html' => chaine_data(donnees: $liste_evaluations, repository: $donnees[0], id_type_q_f: $id_type_questionnaire_fichier)
+                'html' => chaine_data_3(donnees: $liste_evaluations, repository: $donnees[0], id_type_q_f: $id_type_questionnaire_fichier)
             ]);
         } else {
             return new JsonResponse(data: [
@@ -821,6 +821,7 @@ HTML;
             ]);
         }
     }
+    
 
     /**
      * check est une méthode qui permet la gestion du chargement des données pour la modification du formulaire

@@ -612,6 +612,8 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
 
         switch (data.code) {
             case 'SUCCES':
+                console.log(data.html);
+                return 0;
                 traitement_succes(data.html);
                 break;
 
