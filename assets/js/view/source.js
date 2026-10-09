@@ -611,9 +611,7 @@ function action_liste(URL, NOM_TABLEAU = 'dataTable') {
         getDateEnre();
 
         switch (data.code) {
-            case 'SUCCES':
-                console.log(data.html);
-                return 0;
+            case 'SUCCES':                
                 traitement_succes(data.html);
                 break;
 

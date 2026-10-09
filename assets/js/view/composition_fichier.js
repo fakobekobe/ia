@@ -1,6 +1,26 @@
 // Gestion du décompte
 let P_URL = 'question-evaluation/resultat';
 
+// Gestion du décompte
+let decompte = $('#decompte'),
+    temps = parseInt(decompte.text(),10),
+    id_temps = 0,
+    R_URL = 'evaluation/courante';
+
+function decompteur(BTN_TERMINER = 'terminer')
+{
+    temps -= 1;
+    decompte.text(temps);
+
+    if(temps == 0) 
+    {        
+        let terminer = $('#' + BTN_TERMINER);
+        terminer.trigger('click');  
+    };
+}
+
+id_temps = setInterval(decompteur, 60000); // 60000 = 1 minute
+
 // Gestion du bouton treminer
 function terminer_composition(_URL, BTN_TERMINER = 'terminer') {
     let terminer = $('#' + BTN_TERMINER);
@@ -35,15 +55,15 @@ function recuperation_checkbox(PREFIX_URL, CHECK = 'check', TEXT = 'texte', FICH
             } else {
                 champ = document.getElementById(FICHIER + i);
                 if (champ) {
-                    if (champ.value == "") {
-                        Swal.fire({
-                            title: "Erreur",
-                            text: "Veuillez sélectionner un fichier à la question n°" + (i + 1),
-                            icon: "error",
-                            timer: 20000
-                        });
-                        return;
-                    }
+                    // if (champ.value == "") {
+                    //     Swal.fire({
+                    //         title: "Erreur",
+                    //         text: "Veuillez sélectionner un fichier à la question n°" + (i + 1),
+                    //         icon: "error",
+                    //         timer: 20000
+                    //     });
+                    //     return;
+                    // }
 
                     for (let c = 0; c < champ.files.length; c++) {
                         data.append('fichier' + i + '[]', champ.files[c]);
